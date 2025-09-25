@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Fixed Bottom Buttons</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/icon?family=Material+Icons">
+<style>
+    body {
+        margin: 0;
+        padding: 0;
+        font-family: 'Roboto', sans-serif; /* Assuming Roboto is available */
+      }
+      
+      .content {
+        /* Add padding to make space for fixed bottom buttons */
+        padding-bottom: 60px; /* Adjust as necessary */
+      }
+      
+      .fixed-bottom {
+        position: fixed;
+        bottom: 0;
+        width: 100%;
+        background-color: #fff; /* Set background color */
+        box-shadow: 0 -2px 6px rgba(0, 0, 0, 0.1); /* Optional: Add shadow */
+        display: flex;
+        justify-content: space-around;
+        align-items: center;
+        padding: 15px 0; /* Adjust padding as needed */
+      }
+      
+      .btn {
+        padding: 10px 20px;
+        background-color: #2196F3; /* Material blue color */
+        color: #fff;
+        border: none;
+        border-radius: 5px;
+        cursor: pointer;
+        transition: background-color 0.3s;
+      }
+      
+      .btn:hover {
+        background-color: #0b7dda; /* Darker blue on hover */
+      }
+      
+      /* Optional: Adjust button styles for different screen sizes */
+      @media (max-width: 768px) {
+        .fixed-bottom {
+          flex-direction: column;
+        }
+      
+        .btn {
+          margin-bottom: 10px;
+        }
+      }
+    </style>      
+</head>
+<body>
+
+<div class="content">
+  <!-- Your content here -->
+</div>
+
+<div class="fixed-bottom">
+  <button class="btn">Button 1</button>
+  <button class="btn">Button 2</button>
+  <button class="btn">Button 3</button>
+</div>
+
+</body>
+</html>

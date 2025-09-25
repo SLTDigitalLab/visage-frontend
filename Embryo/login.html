@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en" class="h-100">
+
+<head>
+    <!-- Title -->
+    <title>IENTRADA | LOGIN</title>
+    <!-- Meta -->
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="robots" content="">
+    <!-- Mobile Specific -->
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <!-- Favicon icon -->
+    <link rel="shortcut icon" type="image/x-icon" href="images/favicon.png">
+    <link href="vendor/bootstrap-select/dist/css/bootstrap-select.min.css" rel="stylesheet">
+    <link class="main-css" href="css/style.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+</head>
+
+<body class="vh-100">
+    <div class="authincation h-100">
+        <div class="container h-100">
+            <div class="row justify-content-center h-100 align-items-center">
+                <div class="col-md-6">
+                    <div class="authincation-content">
+                        <div class="row no-gutters">
+                            <div class="col-xl-12">
+                                <div class="auth-form">
+                                    <div class="text-center mb-3">
+                                        <a href="#"><img src="images/logo-full.png" alt="LOGO"
+                                                style="max-width: 100%"></a>
+                                    </div>
+                                    <h4 class="text-center mb-4">Sign in your account</h4>
+                                    <form id="loginForm">
+                                        <div class="form-group">
+                                            <label class="mb-1 form-label">User</label>
+                                            <input type="email" class="form-control" id="userInput">
+                                        </div>
+                                        <div class="mb-4 position-relative">
+                                            <label class="mb-1 form-label">API Key</label>
+                                            <input required maxlength="10" minlength="10" class="form-control"
+                                                id="apiKeyInput">
+                                        </div>
+                                        <div class="mb-3 mb-0">
+                                            <select id="type" class="form-select" name="pageSelection"
+                                                id="pageSelection">
+                                                <option value="adminPage" class="form-check-label">Admin Page</option>
+                                                <option value="securityPage" class="form-check-label">Security Page
+                                                </option>
+                                            </select>
+                                        </div>
+
+                                        <div class="form-row d-flex flex-wrap justify-content-between mt-4 mb-2">
+                                            <div class="form-group ms-2">
+                                                <a href="#">Forgot API Key?</a>
+                                            </div>
+                                        </div>
+                                        <div class="text-center">
+                                            <button type="button" class="btn btn-primary btn-block"
+                                                onclick="submitForm()">Sign Me In</button>
+                                        </div>
+                                    </form>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Variables to store latitude and longitude
+        let latitude, longitude;
+
+        // Check if the Geolocation API is supported
+        if (navigator.geolocation) {
+            // Request for high accuracy location
+            navigator.geolocation.getCurrentPosition(
+                position => {
+                    // Get the user's position
+                    const { coords } = position;
+                    latitude = coords.latitude;
+                    longitude = coords.longitude;
+                    const accuracy = coords.accuracy;
+
+                    console.log(`Latitude: ${latitude}`);
+                    console.log(`Longitude: ${longitude}`);
+                    console.log(`Accuracy: ${accuracy} meters`);
+                },
+                error => {
+                    console.error('Error getting location:', error.message);
+                },
+                {
+                    enableHighAccuracy: true, // Request high accuracy location
+                    timeout: 5000, // Wait for up to 5 seconds
+                    maximumAge: 0 // Don't use cached location data
+                }
+            );
+        } else {
+            console.error('Geolocation is not supported by this browser.');
+        }
+
+        async function submitForm() {
+            // Get values from inputs
+            const user = document.getElementById('userInput').value;
+            const apiKey = document.getElementById('apiKeyInput').value;
+            const type = document.getElementById('type').value;
+
+            try {
+                // Use the fetch API to send the data to the login API
+                const response = await fetch('https://ientrada.raccoon-ai.io/api/login', {
+                    method: 'POST',
+                    headers: {
+                        'API': apiKey.toString(),
+                        'user': user.toString(),
+                        'lon': longitude.toString(),
+                        'lat': latitude.toString()
+                    },
+                    mode: 'cors'
+                });
+
+                const data = await response.json();
+                console.log(data);
+
+                if (data['login'] === true) {
+                    saveLoginData(user, apiKey, type);
+                    if (type === "securityPage") {
+                        window.location.href = 'sec/index.html';
+                    } else {
+                        window.location.href = 'index.html';
+                    }
+                }
+
+                if (data['msg'] === "Location Error.") {
+                    Swal.fire({
+                        title: 'Login Failed!.',
+                        text: 'Location Not Allowed.',
+                        icon: 'error',
+                        confirmButtonText: 'OK'
+                    });
+                }
+                else {
+                    if (data['login'] === false) {
+                        Swal.fire({
+                            title: 'Login Failed!.',
+                            text: 'Login Failed.',
+                            icon: 'error',
+                            confirmButtonText: 'OK'
+                        });
+                    }
+                }
+
+
+            } catch (error) {
+                console.error('Error:', error);
+            }
+        }
+
+        // Save data to local storage
+        function saveLoginData(username, apiKey, type) {
+            localStorage.setItem('username', username);
+            localStorage.setItem('apiKey', apiKey);
+            localStorage.setItem('type', type);
+        }
+    </script>
+</body>
+
+</html>

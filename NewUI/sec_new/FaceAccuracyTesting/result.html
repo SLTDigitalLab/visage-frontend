@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Verification Success</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.3/css/all.min.css">
+    <style>
+      /* Reset and base styles */
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+
+      body {
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        background-color: #6c5ce7;
+        color: #fff;
+        height: 100vh;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        padding: 20px;
+      }
+
+      .container {
+        width: 90%;
+        max-width: 500px;
+        border-radius: 15px;
+        overflow: hidden;
+        box-shadow: 0 10px 25px rgba(0, 0, 0, 0.3);
+        background-color: #4d3ba8;
+        padding: 30px;
+        text-align: center;
+      }
+
+      h2 {
+        font-size: 28px;
+        margin-bottom: 25px;
+      }
+
+      p {
+        font-size: 20px;
+        margin-bottom: 15px;
+      }
+
+      .success-icon {
+        font-size: 80px;
+        color: #a1ff92;
+        margin-bottom: 20px;
+      }
+
+      /* --- NEW STYLES for Accuracy Check Section --- */
+      .accuracy-check-container {
+        margin-top: 30px;
+        padding-top: 25px;
+        border-top: 1px solid rgba(255, 255, 255, 0.2);
+      }
+
+      .accuracy-question {
+        font-size: 18px;
+        font-weight: 500;
+        margin-bottom: 20px;
+      }
+
+      .button-container {
+        display: flex;
+        justify-content: center;
+        gap: 20px; /* Creates space between the buttons */
+        flex-wrap: wrap;
+      }
+
+      .feedback-btn {
+        padding: 12px 25px;
+        border: none;
+        border-radius: 50px; /* Makes them pill-shaped */
+        font-size: 16px;
+        font-weight: bold;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        color: white;
+        display: flex;
+        align-items: center;
+        gap: 8px; /* Space between icon and text */
+      }
+
+      .feedback-btn:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+      }
+
+      .btn-yes {
+        background-color: #28a745; /* Green */
+      }
+
+      .btn-no {
+        background-color: #dc3545; /* Red */
+      }
+      /* --- END OF NEW STYLES --- */
+
+    </style>
+</head>
+<body>
+    <div class="container">
+      <i class="fas fa-check-circle success-icon"></i>
+      <h2 id="msg">Successfully Entered the Office</h2>
+      <p>Recognized User: <span id="recognized-user"></span></p>
+      <p>Special Message : <span id="sp_msg"></span></p>
+      <p>Time: <span id="access-time"></span></p>
+
+      <div class="accuracy-check-container">
+        <p class="accuracy-question">Was this identification correct?</p>
+        <div class="button-container">
+            <button class="feedback-btn btn-yes" onclick="submitFeedback(true)">
+                <i class="fas fa-check"></i> Yes, it was me
+            </button>
+            <button class="feedback-btn btn-no" onclick="submitFeedback(false)">
+                <i class="fas fa-times"></i> No, it wasn't
+            </button>
+        </div>
+      </div>
+      </div>
+
+<script>
+    // PASTE THE WEB APP URL YOU COPIED FROM GOOGLE APPS SCRIPT HERE
+    const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxMTYOIqO8eBBydGHBM0hzplUy05GRnPvT_tQbM3VA-ko3L5qm1K9KJO4PJ_rmhIpWL6g/exec";
+
+    // --- NO CHANGES ARE NEEDED IN THE JAVASCRIPT LOGIC BELOW ---
+
+    const urlParams = new URLSearchParams(window.location.search);
+    const userName = urlParams.get('userName');
+    const msg = urlParams.get('sp_msg');
+    const gate = urlParams.get('type');
+    
+    // Get the current time for Sri Lanka and format it
+    const now = new Date();
+    const formattedDateTime = now.toLocaleString('en-US', { timeZone: 'Asia/Colombo', hour12: true, year: 'numeric', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
+
+    document.getElementById("recognized-user").textContent = userName;
+    document.getElementById("access-time").textContent = formattedDateTime;
+    document.getElementById("sp_msg").textContent = msg;
+
+    const employeeGreetingMessages = ["Welcome back!", "Good to see you.", "Have a productive day!", "Glad you're here!"];
+    const employeeExitMessages = ["Have a nice evening!", "See you tomorrow.", "Thanks for your hard work!", "Enjoy your time off."];
+    const msg_h = document.getElementById('msg');
+    if (gate === 'enter') {
+      msg_h.textContent = employeeGreetingMessages[Math.floor(Math.random() * employeeGreetingMessages.length)];
+    } else {
+      msg_h.textContent = employeeExitMessages[Math.floor(Math.random() * employeeExitMessages.length)];
+    }
+    
+    function submitFeedback(isCorrect) {
+        // Disable buttons after one is clicked to prevent multiple submissions
+        document.querySelectorAll('.feedback-btn').forEach(button => {
+            button.disabled = true;
+            button.style.cursor = 'not-allowed';
+            button.style.opacity = '0.7';
+        });
+
+        const feedbackRecord = {
+            timestamp: new Date().toLocaleString('si-LK', { timeZone: 'Asia/Colombo' }), // Using a more data-friendly format for the sheet
+            predictedUser: userName,
+            eventType: gate,
+            systemPrediction: 'Success',
+            userFeedback: isCorrect ? 'Correct' : 'Incorrect',
+            specialMessage: msg
+        };
+
+        // Send the data to your Google Apps Script
+        fetch(GOOGLE_SCRIPT_URL, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'text/plain;charset=utf-8', 
+            },
+            body: JSON.stringify(feedbackRecord),
+        })
+        .then(response => response.json())
+        .then(data => {
+            console.log('Google Script Response:', data.message);
+        })
+        .catch((error) => {
+            console.error('Error sending data to Google Script:', error);
+        })
+        .finally(() => {
+            // Redirect after a short delay to give user feedback
+            setTimeout(completeProcess, 500);
+        });
+    }
+    
+    function completeProcess() {
+      window.location.href = 'login.html';
+    }
+</script>
+</body>
+</html>

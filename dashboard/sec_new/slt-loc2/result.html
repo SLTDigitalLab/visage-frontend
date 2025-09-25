@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Verification Success</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.3/css/all.min.css">
+  <style>
+    /* Reset and base styles */
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background-color: #6c5ce7;
+      color: #fff;
+      height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .container {
+      width: 90%;
+      max-width: 500px;
+      border-radius: 10px;
+      overflow: hidden;
+      box-shadow: 0 0 10px rgba(0, 0, 0, 0.3);
+      background-color: #4d3ba8;
+      padding: 30px;
+      text-align: center;
+    }
+
+    h2 {
+      font-size: 28px;
+      margin-bottom: 30px;
+    }
+
+    p {
+      font-size: 20px;
+      margin-bottom: 15px;
+    }
+
+    .success-icon {
+      font-size: 80px;
+      color: #a1ff92;
+      margin-bottom: 20px;
+    }
+
+    .button-container {
+      margin-top: 30px;
+    }
+
+    .done-btn {
+      padding: 12px 30px;
+      background-color: #a1ff92;
+      color: #333;
+      border: none;
+      border-radius: 25px;
+      font-weight: bold;
+      font-size: 16px;
+      cursor: pointer;
+      transition: background-color 0.3s ease;
+    }
+
+    .done-btn:hover {
+      background-color: #85e372;
+    }
+  </style>
+  <script>
+    // Block the back button functionality
+    window.history.pushState(null, null, window.location.href);
+    window.onpopstate = function () {
+      window.history.pushState(null, null, window.location.href);
+    };
+
+    // Block the forward button functionality
+    history.pushState(null, null, location.href);
+    window.onpopstate = function () {
+      history.pushState(null, null, location.href);
+    };
+  </script>
+  <script>
+    window.onload = function () {
+      if (window.performance && window.performance.navigation.type === 1) {
+        // Page is reloaded
+        window.location.href = "login.html";
+      }
+    };
+  </script>
+</head>
+
+<body>
+  <div class="container">
+    <i class="fas fa-check-circle success-icon"></i>
+    <h2 id="msg">Successfully Entered the Office</h2>
+    <p>Recognized User: <span id="recognized-user"></span></p>
+    <p>Time: <span id="access-time"></span></p>
+    <div class="button-container">
+      <button class="done-btn" onclick="completeProcess()">Done</button>
+    </div>
+  </div>
+
+  <script>
+    const urlParams = new URLSearchParams(window.location.search);
+    const userName = urlParams.get('userName');
+    const gate = urlParams.get('type');
+    // Get the current date and time
+    const now = new Date();
+
+    // Get the year, month, date, hours, minutes, and AM/PM
+    const year = now.getFullYear();
+    const month = String(now.getMonth() + 1).padStart(2, '0');
+    const day = String(now.getDate()).padStart(2, '0');
+    const hours = String(now.getHours()).padStart(2, '0');
+    const minutes = String(now.getMinutes()).padStart(2, '0');
+    const amPm = now.getHours() >= 12 ? 'PM' : 'AM';
+
+    // Format the date and time
+    const formattedDateTime = `${year}/${month}/${day} ${hours}:${minutes} ${amPm}`;
+
+
+    const recognizedUser = document.getElementById("recognized-user");
+    const accessTimeElement = document.getElementById("access-time");
+    const msg_h = document.getElementById('msg');
+    recognizedUser.textContent = userName;
+    accessTimeElement.textContent = formattedDateTime;
+
+    const employeeGreetingMessages = [
+      "Welcome back to the office!",
+      "Good to see you at work today.",
+      "Thanks for coming in today.",
+      "Have a productive day at the office!",
+      "Glad you're here to get some work done.",
+      "Let's make it a great workday!",
+      "Ready to tackle those projects?",
+      "Hope you're feeling energized for the day.",
+      "Time to get those tasks crossed off the list!",
+      "Another day, another opportunity to shine!",
+      "Morning! Let's make it a fantastic day.",
+      "Glad to have you on the team today.",
+      "Ready to bring your A-game today?",
+      "Let's create something amazing together!",
+      "Your hard work and dedication are appreciated.",
+      "Welcome aboard! Let's get down to business.",
+      "Great to see a friendly face in the office.",
+      "Thanks for being a valued part of our team.",
+      "Your contributions make a real difference.",
+      "Let's collaborate and achieve our goals!"
+    ];
+
+    const employeeExitMessages = [
+      "Have a nice evening! See you tomorrow.",
+      "Enjoy your time off. Recharge for tomorrow.",
+      "Thanks for your hard work today!",
+      "You earned that break. See you next time.",
+      "Get some well-deserved rest tonight.",
+      "Hope you accomplished what you wanted today.",
+      "Great job today! Tomorrow is a new day.",
+      "Don't work too hard at home tonight!",
+      "Take it easy and we'll see you back here soon.",
+      "Have a relaxing night. You've earned it!",
+      "Farewell! Hope you have a wonderful evening.",
+      "Rest up for another productive day tomorrow.",
+      "Thanks for giving your best today.",
+      "You deserve a break after today's efforts.",
+      "Enjoy your night and come back refreshed.",
+      "Appreciate all your hard work today.",
+      "Have a great night and we'll see you soon!",
+      "Take care and don't forget to unwind.",
+      "Go home feeling accomplished today.",
+      "Your dedication is truly admirable."
+    ];
+
+
+
+
+    if (gate === 'enter') {
+      const randomIndex = Math.floor(Math.random() * employeeGreetingMessages.length);
+      const randomGreeting = employeeGreetingMessages[randomIndex];
+
+      msg_h.textContent = randomGreeting;
+    }
+    else {
+      const randomIndex = Math.floor(Math.random() * employeeExitMessages.length);
+      const randomGreeting = employeeExitMessages[randomIndex];
+
+      msg_h.textContent = randomGreeting;
+    }
+
+    function completeProcess() {
+      localStorage.clear();
+      window.location.href = 'login.html';
+    }
+  </script>
+</body>
+
+</html>

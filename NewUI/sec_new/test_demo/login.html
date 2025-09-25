@@ -1,0 +1,583 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VISAGE - Secure Access</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script src="data.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .background-animation {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        .floating-shape {
+            position: absolute;
+            opacity: 0.1;
+            animation: float 6s ease-in-out infinite;
+        }
+
+        .shape-1 { top: 10%; left: 10%; animation-delay: 0s; }
+        .shape-2 { top: 20%; right: 10%; animation-delay: 2s; }
+        .shape-3 { bottom: 20%; left: 15%; animation-delay: 4s; }
+        .shape-4 { bottom: 15%; right: 20%; animation-delay: 1s; }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0px) rotate(0deg); }
+            50% { transform: translateY(-20px) rotate(10deg); }
+        }
+
+        .container {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(20px);
+            border-radius: 24px;
+            padding: 3rem;
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.2);
+            text-align: center;
+            max-width: 450px;
+            width: 90%;
+            position: relative;
+            z-index: 10;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .logo {
+            margin-bottom: 2rem;
+            animation: fadeInDown 0.8s ease-out;
+        }
+
+        .logo img {
+            max-width: 180px;
+            height: auto;
+            filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.1));
+        }
+
+        .welcome-text {
+            margin-bottom: 2rem;
+            animation: fadeInUp 0.8s ease-out 0.2s both;
+        }
+
+        .welcome-text h1 {
+            font-size: 2rem;
+            font-weight: 700;
+            color: #2d3748;
+            margin-bottom: 0.5rem;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .welcome-text p {
+            font-size: 1rem;
+            color: #718096;
+            line-height: 1.5;
+        }
+
+        .status-container {
+            margin: 2rem 0;
+            animation: fadeInUp 0.8s ease-out 0.4s both;
+        }
+
+        .loading-animation {
+            margin-bottom: 1.5rem;
+            position: relative;
+        }
+
+        .pulse-rings {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100px;
+        }
+
+        .pulse-ring {
+            border: 3px solid #667eea;
+            border-radius: 50%;
+            height: 60px;
+            width: 60px;
+            position: absolute;
+            animation: pulse 2s cubic-bezier(0.455, 0.03, 0.515, 0.955) infinite;
+        }
+
+        .pulse-ring:nth-child(1) { animation-delay: 0s; }
+        .pulse-ring:nth-child(2) { animation-delay: 0.4s; }
+        .pulse-ring:nth-child(3) { animation-delay: 0.8s; }
+
+        @keyframes pulse {
+            0% { transform: scale(0.1); opacity: 1; }
+            100% { transform: scale(1.2); opacity: 0; }
+        }
+
+        .status-text {
+            text-align: center;
+        }
+
+        .status-text h2 {
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: #4a5568;
+            margin-bottom: 0.5rem;
+        }
+
+        .status-text p {
+            font-size: 0.9rem;
+            color: #718096;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 4px;
+            background: #e2e8f0;
+            border-radius: 2px;
+            margin: 1.5rem 0;
+            overflow: hidden;
+            animation: fadeInUp 0.8s ease-out 0.6s both;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #667eea, #764ba2);
+            border-radius: 2px;
+            animation: loading 3s ease-in-out infinite;
+        }
+
+        @keyframes loading {
+            0% { width: 0%; }
+            50% { width: 70%; }
+            100% { width: 100%; }
+        }
+
+        .security-badge {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            margin-top: 2rem;
+            padding: 1rem;
+            background: rgba(102, 126, 234, 0.1);
+            border-radius: 12px;
+            animation: fadeInUp 0.8s ease-out 0.8s both;
+        }
+
+        .security-badge i {
+            color: #667eea;
+            font-size: 1.2rem;
+        }
+
+        .security-badge span {
+            font-size: 0.9rem;
+            color: #4a5568;
+            font-weight: 500;
+        }
+
+        .help-button {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            width: 60px;
+            height: 60px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            border: none;
+            border-radius: 50%;
+            color: white;
+            font-size: 1.5rem;
+            cursor: pointer;
+            box-shadow: 0 8px 25px rgba(102, 126, 234, 0.4);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            z-index: 1000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .help-button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 12px 35px rgba(102, 126, 234, 0.6);
+        }
+
+        .help-menu {
+            position: fixed;
+            bottom: 100px;
+            right: 30px;
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.15);
+            padding: 1rem;
+            min-width: 200px;
+            transform: scale(0) translateY(20px);
+            opacity: 0;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            z-index: 999;
+        }
+
+        .help-menu.show {
+            transform: scale(1) translateY(0);
+            opacity: 1;
+        }
+
+        .help-item {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 0.75rem;
+            border-radius: 8px;
+            text-decoration: none;
+            color: #4a5568;
+            font-size: 0.9rem;
+            transition: background-color 0.2s;
+        }
+
+        .help-item:hover {
+            background: #f7fafc;
+        }
+
+        .help-item i {
+            color: #667eea;
+            width: 16px;
+        }
+
+        @keyframes fadeInDown {
+            from { opacity: 0; transform: translate3d(0, -30px, 0); }
+            to { opacity: 1; transform: translate3d(0, 0, 0); }
+        }
+
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translate3d(0, 30px, 0); }
+            to { opacity: 1; transform: translate3d(0, 0, 0); }
+        }
+
+        @media (max-width: 480px) {
+            .container {
+                padding: 2rem 1.5rem;
+                margin: 1rem;
+            }
+            
+            .welcome-text h1 {
+                font-size: 1.75rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="background-animation">
+        <div class="floating-shape shape-1">
+            <i class="fas fa-user-shield" style="font-size: 3rem; color: #667eea;"></i>
+        </div>
+        <div class="floating-shape shape-2">
+            <i class="fas fa-fingerprint" style="font-size: 2.5rem; color: #764ba2;"></i>
+        </div>
+        <div class="floating-shape shape-3">
+            <i class="fas fa-lock" style="font-size: 2rem; color: #667eea;"></i>
+        </div>
+        <div class="floating-shape shape-4">
+            <i class="fas fa-eye" style="font-size: 3rem; color: #764ba2;"></i>
+        </div>
+    </div>
+
+    <div class="container">
+        <div class="logo">
+            <img src="src/logo.png" alt="VISAGE Logo" onerror="this.style.display='none';">
+        </div>
+
+        <div class="welcome-text">
+            <h1>Welcome to VISAGE</h1>
+            <p>Secure biometric access system</p>
+        </div>
+
+        <div class="status-container">
+            <div class="loading-animation">
+                <div class="pulse-rings">
+                    <div class="pulse-ring"></div>
+                    <div class="pulse-ring"></div>
+                    <div class="pulse-ring"></div>
+                </div>
+            </div>
+            
+            <div class="status-text">
+                <h2 id="status-title">Verifying Location</h2>
+                <p id="status-subtitle">Please wait while we confirm your location...</p>
+            </div>
+
+            <div class="progress-bar">
+                <div class="progress-fill"></div>
+            </div>
+        </div>
+
+        <div class="security-badge">
+            <i class="fas fa-shield-alt"></i>
+            <span>Secured by advanced biometric technology</span>
+        </div>
+    </div>
+
+    <button class="help-button" id="helpButton" aria-label="Help">
+        <i class="fas fa-question"></i>
+    </button>
+
+    <div class="help-menu" id="helpMenu">
+        <a href="https://forms.office.com/r/9tpUWvQAq4" target="_blank" class="help-item">
+            <i class="fas fa-bug"></i>
+            <span>Report Issue</span>
+        </a>
+        <a href="#" class="help-item" onclick="showHelp()">
+            <i class="fas fa-info-circle"></i>
+            <span>How it works</span>
+        </a>
+        <a href="#" class="help-item" onclick="checkRequirements()">
+            <i class="fas fa-mobile-alt"></i>
+            <span>Requirements</span>
+        </a>
+    </div>
+
+    <script>
+        // Help menu functionality
+        const helpButton = document.getElementById('helpButton');
+        const helpMenu = document.getElementById('helpMenu');
+        let isMenuOpen = false;
+
+        helpButton.addEventListener('click', () => {
+            isMenuOpen = !isMenuOpen;
+            helpMenu.classList.toggle('show', isMenuOpen);
+        });
+
+        document.addEventListener('click', (e) => {
+            if (!helpButton.contains(e.target) && !helpMenu.contains(e.target)) {
+                isMenuOpen = false;
+                helpMenu.classList.remove('show');
+            }
+        });
+
+        function showHelp() {
+            Swal.fire({
+                title: 'How VISAGE Works',
+                html: `
+                    <div style="text-align: left; line-height: 1.6;">
+                        <p><strong>Step 1:</strong> We verify your location for security</p>
+                        <p><strong>Step 2:</strong> Grant camera permission for face recognition</p>
+                        <p><strong>Step 3:</strong> Look directly at the camera for verification</p>
+                        <p><strong>Step 4:</strong> Access granted upon successful recognition</p>
+                    </div>
+                `,
+                icon: 'info',
+                confirmButtonColor: '#667eea'
+            });
+        }
+
+        function checkRequirements() {
+            Swal.fire({
+                title: 'System Requirements',
+                html: `
+                    <div style="text-align: left; line-height: 1.6;">
+                        <p>✓ Mobile device (smartphone or tablet)</p>
+                        <p>✓ Location services enabled</p>
+                        <p>✓ Camera permission granted</p>
+                        <p>✓ Stable internet connection</p>
+                        <p>✓ Modern web browser</p>
+                    </div>
+                `,
+                icon: 'info',
+                confirmButtonColor: '#667eea'
+            });
+        }
+
+        // Enhanced error handling with better UX
+        function showError(error) {
+            let errorMessage, errorTitle, errorIcon;
+            
+            switch (error.code) {
+                case 'GEOLOCATION_NOT_SUPPORTED':
+                    errorTitle = "Location Not Supported";
+                    errorMessage = "Your device doesn't support location services. Please use a compatible device.";
+                    errorIcon = "warning";
+                    break;
+                case 'DESKTOP_NOT_SUPPORTED':
+                    errorTitle = "Mobile Device Required";
+                    errorMessage = "VISAGE requires a mobile device for enhanced security. Please access from your smartphone.";
+                    errorIcon = "info";
+                    break;
+                case 'LOW_ACCURACY':
+                    errorTitle = "Location Accuracy Issue";
+                    errorMessage = "Unable to get precise location. Please ensure GPS is enabled and try from an open area.";
+                    errorIcon = "warning";
+                    break;
+                case 'LOCATION_ERROR':
+                case 'API_ERROR':
+                    errorTitle = "Access Restricted";
+                    errorMessage = "You're outside the authorized location. Please ensure you're within the office premises.";
+                    errorIcon = "error";
+                    break;
+                case 1:
+                    errorTitle = "Permission Required";
+                    errorMessage = "Location access is required for security verification. Please grant permission and try again.";
+                    errorIcon = "warning";
+                    break;
+                case 2:
+                    errorTitle = "Location Unavailable";
+                    errorMessage = "Unable to determine your location. Please check your device settings and try again.";
+                    errorIcon = "warning";
+                    break;
+                case 3:
+                    errorTitle = "Request Timeout";
+                    errorMessage = "Location request timed out. Please ensure you have a stable connection.";
+                    errorIcon = "warning";
+                    break;
+                default:
+                    errorTitle = "Unexpected Error";
+                    errorMessage = "Something went wrong. Please try again or contact support.";
+                    errorIcon = "error";
+            }
+
+            Swal.fire({
+                title: errorTitle,
+                text: errorMessage,
+                icon: errorIcon,
+                showCancelButton: true,
+                confirmButtonColor: "#667eea",
+                cancelButtonColor: "#e53e3e",
+                confirmButtonText: "Try Again",
+                cancelButtonText: "Get Help",
+                background: '#ffffff',
+                customClass: {
+                    popup: 'swal-modern'
+                }
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    location.reload();
+                } else if (result.dismiss === Swal.DismissReason.cancel) {
+                    window.open('https://forms.office.com/r/9tpUWvQAq4', '_blank');
+                }
+            });
+        }
+
+        // Enhanced location checking with better UX feedback
+        function updateStatus(title, subtitle) {
+            document.getElementById('status-title').textContent = title;
+            document.getElementById('status-subtitle').textContent = subtitle;
+        }
+
+        function isMobileDevice() {
+            return /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent);
+        }
+
+        function getLocation() {
+            if (isMobileDevice()) {
+                updateStatus("Requesting Location", "Please allow location access when prompted");
+                
+                if (navigator.geolocation) {
+                    const options = {
+                        enableHighAccuracy: true,
+                        timeout: 15000,
+                        maximumAge: 0
+                    };
+                    navigator.geolocation.getCurrentPosition(checkLocation, showError, options);
+                } else {
+                    showError({ code: 'GEOLOCATION_NOT_SUPPORTED' });
+                }
+            } else {
+                showError({ code: 'DESKTOP_NOT_SUPPORTED' });
+            }
+        }
+
+        function checkLocation(position) {
+            updateStatus("Verifying Location", "Validating your access permissions...");
+            
+            const latitude = position.coords.latitude;
+            const longitude = position.coords.longitude;
+            const accuracy = position.coords.accuracy;
+
+            if (accuracy > 100000) {
+                showError({ code: 'LOW_ACCURACY' });
+                return;
+            }
+
+            fetch('https://ientrada.raccoon-ai.io/api/Sec_login', {
+                method: 'POST',
+                headers: {
+                    'API': api,
+                    'user': user,
+                    'lon': longitude.toString(),
+                    'lat': latitude.toString()
+                },
+                mode: 'cors'
+            })
+            .then(response => response.json())
+            .then(data => handleLoginResponse(data))
+            .catch(error => {
+                console.error('Error:', error);
+                showError({ code: 'API_ERROR' });
+            });
+        }
+
+        function handleLoginResponse(data) {
+            if (data['login']) {
+                updateStatus("Access Granted", "Redirecting to your dashboard...");
+                
+                const session_id = data["sesion_id"];
+                const api_key = data["api"];
+                saveLoginData(user, api_key, session_id);
+
+                Swal.fire({
+                    title: "Welcome!",
+                    text: "Choose your access type",
+                    icon: "success",
+                    showCancelButton: true,
+                    confirmButtonText: "Entry",
+                    cancelButtonText: "Exit",
+                    reverseButtons: true,
+                    confirmButtonColor: "#48bb78",
+                    cancelButtonColor: "#667eea",
+                    customClass: {
+                        popup: 'swal-modern'
+                    }
+                }).then((result) => {
+                    if (result.isConfirmed) {
+                        window.location.href = 'in.html';
+                    } else if (result.dismiss === Swal.DismissReason.cancel) {
+                        window.location.href = 'out.html';
+                    }
+                });
+            } else if (data['msg'] === "Location Error.") {
+                showError({ code: 'LOCATION_ERROR' });
+            } else {
+                showError({ code: 'UNKNOWN_ERROR' });
+            }
+        }
+
+        function saveLoginData(username, apiKey, id) {
+            localStorage.setItem('username', username);
+            localStorage.setItem('apiKey', apiKey);
+            localStorage.setItem('session_id', id);
+        }
+
+        // Initialize
+        setTimeout(() => {
+            getLocation();
+        }, 1000);
+    </script>
+</body>
+</html>

@@ -1,0 +1,201 @@
+body {
+    margin: 0;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background-color: #f0f4f8;
+    /* Soft light background color */
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    color: #333;
+    /* Default text color */
+}
+
+/* Navigation Bar */
+.navbar {
+    display: flex;
+    align-items: center;
+    width: 100%;
+    background-color: #3b4a6d;
+    /* Darker blue for the navbar */
+    padding: 20px 20px;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+    /* Subtle shadow */
+    position: fixed;
+    top: 0;
+    z-index: 1000;
+}
+
+.navbar img {
+    height: 90px;
+    margin-right: 60px;
+}
+
+.navbar a {
+    color: #ffffff;
+    /* White text for links */
+    text-decoration: none;
+    padding: 10px 20px;
+    margin-right: auto;
+    font-size: 25px;
+    font-weight: bold;
+}
+
+.navbar a:hover {
+    background-color: #5c6bc0;
+    /* Light blue on hover */
+    color: #ffffff;
+    border-radius: 4px;
+}
+
+.btn-next {
+    margin-left: auto;
+    background-color: #4db6ac;
+    /* Teal background for the Next button */
+    color: #ffffff;
+    padding: 15px 30px;
+    /* Adjusted padding for a better size */
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 20px;
+    transition: background-color 0.3s ease, transform 0.3s ease;
+}
+
+.btn-next:hover {
+    background-color: #26a69a;
+    /* Darker teal on hover */
+    transform: translateY(-2px);
+}
+
+/* Form Wrapper */
+.form-wrapper {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    width: 100%;
+    padding: 20px;
+}
+
+/* Form Container */
+.form-container {
+    background: #ffffff;
+    /* Solid white background for a clean look */
+    padding: 30px;
+    /* Reduced padding to maintain form size */
+    border-radius: 8px;
+    /* Slightly rounded corners */
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+    /* Subtle shadow for depth */
+    max-width: 450px;
+    /* Keeps the form size consistent */
+    width: 100%;
+    text-align: center;
+}
+
+/* Logo */
+.logo {
+    max-width: 100px;
+    margin-bottom: 20px;
+}
+
+/* Heading */
+h2 {
+    margin-bottom: 20px;
+    color: #3b4a6d;
+    /* Darker blue for headings */
+    font-weight: 700;
+    /* Slightly heavier font weight */
+    font-size: 24px;
+    /* Maintains the original size */
+}
+
+/* Form Group */
+.form-group {
+    margin-bottom: 16px;
+    /* Adjusted margin for consistent spacing */
+    text-align: left;
+}
+
+/* Labels */
+.form-group label {
+    display: block;
+    margin-bottom: 6px;
+    font-weight: 600;
+    color: #555;
+    /* Neutral color for labels */
+}
+
+/* Input Fields */
+.form-group input {
+    width: 100%;
+    padding: 10px;
+    /* Slightly reduced padding */
+    border-radius: 6px;
+    /* Slightly rounded corners */
+    border: 1px solid #dcdcdc;
+    box-sizing: border-box;
+    font-size: 16px;
+    color: #333;
+    transition: border-color 0.3s ease, box-shadow 0.3s ease;
+}
+
+.form-group input:focus {
+    border-color: #4db6ac;
+    /* Teal border on focus */
+    outline: none;
+    box-shadow: 0 0 6px rgba(77, 182, 172, 0.5);
+}
+
+/* Submit Button */
+.btn {
+    width: 100%;
+    padding: 12px;
+    /* Slightly reduced padding */
+    border: none;
+    border-radius: 6px;
+    /* Slightly rounded corners */
+    background-color: #3b4a6d;
+    /* Same dark blue as navbar */
+    color: white;
+    font-size: 16px;
+    /* Maintains the original font size */
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.3s ease, transform 0.3s ease;
+}
+
+.btn:hover {
+    background-color: #071146;
+    /* Light blue on hover */
+    transform: translateY(-2px);
+}
+
+.btn:focus {
+    outline: none;
+    box-shadow: 0 0 0 3px rgba(0, 123, 255, 0.4);
+    /* Focus ring */
+}
+
+/* Disclaimer */
+.disclaimer {
+    font-size: 12px;
+    color: #999;
+    margin-top: 15px;
+    line-height: 1.5;
+}
+
+/* Responsive Design */
+@media (max-width: 480px) {
+    .form-container {
+        padding: 20px;
+        /* Reduced padding for smaller screens */
+        max-width: 100%;
+    }
+
+    .btn {
+        font-size: 14px;
+        /* Slightly smaller font size */
+    }
+}

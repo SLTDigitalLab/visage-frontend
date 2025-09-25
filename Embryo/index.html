@@ -1,0 +1,509 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+	<!-- Title -->
+	<title>IENTRADA | The Embryo</title>
+
+	<!-- Meta -->
+	<meta charset="utf-8">
+	<meta http-equiv="X-UA-Compatible" content="IE=edge">
+	<meta property="og:title" content="IENTRADA | The Embryo">
+	<meta name="format-detection" content="telephone=no">
+
+	<!-- Mobile Specific -->
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+
+	<!-- Favicon icon -->
+	<link rel="shortcut icon" type="image/x-icon" href="images/favicon.png">
+
+	<link href="vendor/jqvmap/css/jqvmap.min.css" rel="stylesheet">
+	<link rel="stylesheet" href="vendor/chartist/css/chartist.min.css">
+	<link href="vendor/bootstrap-select/dist/css/bootstrap-select.min.css" rel="stylesheet">
+
+	<link class="main-css" href="css/style.css" rel="stylesheet">
+
+	<link href="../../../cdn.lineicons.com/2.0/LineIcons.css" rel="stylesheet">
+	<!-- Include Grid.js CSS -->
+	<link rel="stylesheet" href="https://unpkg.com/gridjs@1.2.0/dist/theme/mermaid.min.css" />
+	<link href="https://unpkg.com/gridjs/dist/theme/mermaid.min.css" rel="stylesheet" />
+	<script type="module">
+		import {
+			Grid,
+			html
+		} from "https://unpkg.com/gridjs?module";
+	</script>
+	<script>
+		function logout() {
+			localStorage.clear();
+			window.location.href = 'index.html';
+		}
+	</script>
+	<script>
+		async function getLoginDataAndValidate() {
+			function getLoginData() {
+				const username = localStorage.getItem('username');
+				const apiKey = localStorage.getItem('apiKey');
+				const type = localStorage.getItem('type');
+
+
+				// Check if both username and apiKey are available
+				if (username && apiKey) {
+					if (type == "adminPage") {
+						return { username, apiKey };
+					}
+					else {
+						window.location.href = 'sec_new/';
+					}
+
+				} else {
+					window.location.href = 'login.html';
+				}
+			}
+
+			async function validate_user(user, apiKey) {
+				try {
+					// Use the fetch API to send the FormData to verify.php
+					const response = await fetch('https://ientrada.raccoon-ai.io/api/login', {
+						method: 'POST',
+						headers: { API: apiKey.toString(), user: user.toString() },
+						mode: 'cors'
+					});
+
+					const data = await response.json();
+					console.log(data);
+
+					if (data['login'] === false) {
+						return 'false';
+					} else {
+						return 'true';
+					}
+				} catch (error) {
+					console.error('Error:', error);
+				}
+			}
+
+			const data_1 = getLoginData();
+			console.log(data_1);
+
+			const validator_pr = await validate_user(data_1.username, data_1.apiKey);
+			console.log(validator_pr);
+			if (validator_pr === 'false') {
+				localStorage.clear();
+				window.location.href = 'login.html';
+			}
+		}
+
+		// Call the async function
+		getLoginDataAndValidate();
+	</script>
+
+
+</head>
+
+<body>
+
+	<!--*******************
+        Preloader start
+    ********************-->
+	<div id="preloader">
+		<div class="sk-three-bounce">
+			<div class="sk-child sk-bounce1"></div>
+			<div class="sk-child sk-bounce2"></div>
+			<div class="sk-child sk-bounce3"></div>
+		</div>
+	</div>
+	<!--*******************
+        Preloader end
+    ********************-->
+
+	<!--**********************************
+        Main wrapper start
+    ***********************************-->
+	<div id="main-wrapper">
+
+		<!--**********************************
+            Nav header start
+        ***********************************-->
+		<div class="nav-header">
+			<a href="index.html" class="brand-logo">
+				<img class="logo-abbr" src="images/logo.png" alt="">
+				<img class="logo-compact" src="images/logo-text.png" alt="">
+				<img class="brand-title" src="images/logo-text.png" alt="">
+			</a>
+
+			<div class="nav-control">
+				<div class="hamburger">
+					<span class="line"></span><span class="line"></span><span class="line"></span>
+				</div>
+			</div>
+		</div>
+		<!--**********************************
+            Nav header end
+        ***********************************-->
+
+		<!--**********************************
+            Header start
+        ***********************************-->
+		<div class="header">
+			<div class="header-content">
+				<nav class="navbar navbar-expand">
+					<div class="collapse navbar-collapse justify-content-between">
+						<div class="header-left">
+							<div class="dashboard_bar">
+								Ientrada
+							</div>
+						</div>
+
+						<ul class="navbar-nav header-right">
+							<li class="nav-item dropdown notification_dropdown">
+								<a class="nav-link bell dz-theme-mode" href="javascript:void(0);">
+									<i id="icon-light" class="fas fa-sun"></i>
+									<i id="icon-dark" class="fas fa-moon"></i>
+
+								</a>
+							</li>
+							<li class="nav-item dropdown notification_dropdown">
+								<a class="nav-link dz-fullscreen" href="javascript:void(0);">
+									<svg id="icon-full" viewBox="0 0 24 24" width="26" height="26" stroke="currentColor"
+										stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"
+										class="css-i6dzq1">
+										<path
+											d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3">
+										</path>
+									</svg>
+									<svg id="icon-minimize" width="26" height="26" viewBox="0 0 24 24" fill="none"
+										stroke="currentColor" stroke-width="2" stroke-linecap="round"
+										stroke-linejoin="round" class="feather feather-minimize">
+										<path
+											d="M8 3v3a2 2 0 0 1-2 2H3m18 0h-3a2 2 0 0 1-2-2V3m0 18v-3a2 2 0 0 1 2-2h3M3 16h3a2 2 0 0 1 2 2v3">
+										</path>
+									</svg>
+								</a>
+							</li>
+							<li class="nav-item dropdown header-profile">
+								<a class="nav-link" href="javascript:void(0);" role="button" data-bs-toggle="dropdown">
+									<div class="header-info">
+										<span>The Embryo</span> <!-- ADD SESSION RESULTS-->
+										<small>ADMIN</small>
+									</div>
+									<img src="images/profile/pic1.jpg" width="20" alt="">
+								</a>
+								<div class="dropdown-menu dropdown-menu-end">
+									<a onclick="logout()" class="dropdown-item ai-icon">
+										<svg id="icon-logout" xmlns="http://www.w3.org/2000/svg" class="text-danger"
+											width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+											stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+											<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
+											<polyline points="16 17 21 12 16 7"></polyline>
+											<line x1="21" y1="12" x2="9" y2="12"></line>
+										</svg>
+										<span class="ms-2">Logout </span>
+									</a>
+								</div>
+							</li>
+						</ul>
+					</div>
+				</nav>
+			</div>
+		</div>
+		<!--**********************************
+            Header end ti-comment-alt
+        ***********************************-->
+
+		<!--**********************************
+            Sidebar start
+        ***********************************-->
+		<div class="deznav">
+			<div class="deznav-scroll">
+				<ul class="metismenu" id="menu">
+					<li><a class="has-arrow ai-icon" href="javascript:void()" aria-expanded="false">
+							<i class="flaticon-381-networking"></i>
+							<span class="nav-text">Employees</span>
+						</a>
+						<ul aria-expanded="false">
+							<li><a href="index.html">Employees</a></li>
+							<li><a href="register_form.php">Add new Employee</a></li>
+						</ul>
+
+					</li>
+					<li>
+						<a class="ai-icon" href="stat.html" aria-expanded="false">
+							<i class="flaticon-381-user"></i>
+							<span class="nav-text">Analysis</span>
+						</a>
+					</li>
+					<li>
+						<a class="ai-icon" href="verify.html" aria-expanded="false">
+							<i class="flaticon-381-fingerprint"></i>
+							<span class="nav-text">Normal</span>
+						</a>
+					</li>
+					<li>
+						<a class="ai-icon" href="in.html" aria-expanded="false">
+							<i class="flaticon-381-diamond"></i>
+							<span class="nav-text">Entrance</span>
+						</a>
+					</li>
+					<li>
+						<a class="ai-icon" href="out.html" aria-expanded="false">
+							<i class="flaticon-381-privacy"></i>
+							<span class="nav-text">Exit</span>
+						</a>
+					</li>
+
+				</ul>
+
+				<div class="plus-box">
+					<a href="" class="text-danger" data-bs-toggle="modal"></a>
+				</div>
+				<div class="copyright">
+					<p><strong>IENTRADA</strong> © 2024 All Rights Reserved</p>
+					<p>Product by The Embryo</p>
+				</div>
+			</div>
+		</div>
+		<!--**********************************
+            Sidebar end
+        ***********************************-->
+
+		<!--**********************************
+            Content body start
+        ***********************************-->
+		<div class="content-body default-height default-height">
+			<!-- row -->
+			<div class="container-fluid">
+				<div class="form-head d-flex mb-3 mb-md-5 align-items-start flex-wrap justify-content-between">
+					<div class="me-auto d-lg-block">
+						<h3 class="text-primary font-w600">Welcome to Ientrada</h3>
+						<p class="mb-0">The Embryo Employee Entering and Exiting System.</p>
+					</div>
+
+				</div>
+
+				<div class="row">
+					<div class="col-xl-6 col-lg-6 col-sm-6">
+						<div class="app-stat card bg-info">
+							<div class="card-body p-4">
+								<div class="media flex-wrap">
+									<span class="me-3">
+										<i class="flaticon-381-user"></i>
+									</span>
+									<div class="media-body text-white text-end">
+										<p class="mb-1 text-nowrap">Total Users | Total Registrations</p>
+										<h2 class="text-white" id="total_register">
+											...
+										</h2>
+
+									</div>
+								</div>
+							</div>
+						</div>
+					</div>
+					<div class="col-xl-6 col-lg-6 col-sm-6">
+						<div class="app-stat card bg-primary">
+							<div class="card-body p-4">
+								<div class="media flex-wrap">
+									<span class="me-3">
+										<i class="flaticon-381-warning"></i>
+									</span>
+									<div class="media-body text-white text-end">
+										<p class="mb-1">Incomplete Registrations</p>
+										<h2 class="text-white" id="inc_register">.....</h2>
+									</div>
+								</div>
+							</div>
+						</div>
+					</div>
+					<div class="col-12">
+						<div class="card">
+							<div class="card-header">
+								<h4 class="card-title">Employees</h4>
+							</div>
+							<div class="card-body">
+								<div class="table-responsive">
+									<div id="grid"></div>
+								</div>
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+		</div>
+		<!--**********************************
+            Content body end
+        ***********************************-->
+
+
+		<!--**********************************
+            Footer start
+        ***********************************-->
+		<div class="footer">
+			<div class="copyright">
+				<p>Copyright © Designed &amp; Developed by <a href="https://www.sltdigitallab.lk/" target="_blank">The
+						Embryo</a> 2024</p>
+			</div>
+		</div>
+
+	</div>
+	<!--**********************************
+        Main wrapper end
+    ***********************************-->
+
+	<!--**********************************
+        Scripts
+    ***********************************-->
+	<!-- Required vendors -->
+	<script src="vendor/global/global.min.js"></script>
+	<script src="vendor/bootstrap-select/dist/js/bootstrap-select.min.js"></script>
+
+
+	<!-- Dashboard 1 -->
+	<script src="js/dashboard/dashboard-1.js"></script>
+	<script src="js/custom.min.js"></script>
+	<script src="js/deznav-init.js"></script>
+	<script src="js/demo.js"></script>
+	<script src="https://unpkg.com/gridjs@1.2.0/dist/gridjs.production.min.js"></script>
+	<script>
+
+		// Declare data in a higher scope
+		let data;
+		let username = localStorage.getItem('username');
+		let apiKey = localStorage.getItem('apiKey');
+		// Define an async function to wrap your code
+		async function fetchDataAndRender() {
+			try {
+				const response = await fetch('https://ientrada.raccoon-ai.io/api/data', {
+					method: 'POST',
+					headers: { API: apiKey, user: username, other: 'user_data' },
+					mode: 'cors'
+				});
+
+				const data_reg = await response.json();
+				console.log(data_reg);
+
+				// Assign the fetched data to the data variable
+				data = data_reg || [['John Doe', 'i', 1]];
+
+				// Custom formatter function for the 'Info' column
+				const infoFormatter = (cell) => {
+					switch (cell) {
+						case 6:
+							return 'Registration Success.';
+						case 5:
+							return 'Remain 1 time register';
+						case 4:
+							return 'Remain 2 time register';
+						case 3:
+							return 'Remain 3 time register';
+						case 2:
+							return 'Remain 4 time register';
+						case 1:
+							return 'Remain 5 time register';
+						default:
+							return '';
+					}
+				};
+
+				const nowFormatter = (cell) => {
+					switch (cell) {
+
+						case 'i':
+							return 'Entered';
+						case 'o':
+							return 'Exited';
+						default:
+							return '';
+					}
+				};
+
+				// Create a Grid.js table with custom formatting for the 'Now' and 'Info' columns
+				new gridjs.Grid({
+					columns: [
+						'Name',
+						{
+							name: 'Now',
+							formatter: nowFormatter,
+							style: (cell) => ({
+								color: cell === 'i' ? 'green' : 'red',
+							}),
+						},
+						{
+							name: 'Registration',
+							formatter: infoFormatter,
+						},
+					],
+					data: data, // Use the declared data variable
+					search: true,
+					pagination: {
+						enabled: true,
+						limit: 20,
+					},
+					sort: true,
+				}).render(document.getElementById('grid'));
+
+			} catch (error) {
+				console.error('Error fetching or processing data:', error);
+			}
+		}
+
+		// Call the async function to start the process
+		fetchDataAndRender();
+
+	</script>
+
+
+	<script>
+		async function fetchData(endpoint, otherValue) {
+			const response = await fetch('https://ientrada.raccoon-ai.io/api/data', {
+				method: 'POST',
+				headers: { API: apiKey, user: username, other: otherValue },
+				mode: 'cors'
+			});
+
+			const data = await response.text();
+			return data;
+		}
+
+		async function fetchAndDisplayData() {
+			const dataReg = await fetchData('https://ientrada.raccoon-ai.io/api/data', 'reg_count');
+			const dataUser = await fetchData('https://ientrada.raccoon-ai.io/api/data', 'user_count');
+
+			const registrationCountElement = document.getElementById('total_register');
+			if (dataReg && dataUser) {
+				registrationCountElement.textContent = `${dataReg} | ${dataUser}`;
+			} else {
+				console.log("Processing....");
+			}
+		}
+
+
+		fetchAndDisplayData();
+
+		async function fetch_Iin_reg_Data() {
+			const response = await fetch('https://ientrada.raccoon-ai.io/api/data', {
+				method: 'POST',
+				headers: { API: apiKey, user: username, other: 'inc_reg' },
+				mode: 'cors'
+			});
+
+			const data_reg = await response.text();
+			console.log(data_reg);
+
+			const registrationCountElement = document.getElementById('inc_register');
+			if (data_reg) {
+				registrationCountElement.textContent = data_reg;
+			} else {
+				console.log("Processing....");
+			}
+		}
+		fetch_Iin_reg_Data();
+	</script>
+
+
+
+
+
+</body>
+
+</html>

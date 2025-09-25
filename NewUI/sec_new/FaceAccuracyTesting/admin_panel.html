@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Panel - Accuracy Log</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f4f7f6;
+            color: #333;
+            padding: 40px;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+        }
+        .panel {
+            width: 90%;
+            max-width: 800px;
+            background: white;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+        }
+        h1 {
+            text-align: center;
+            margin-bottom: 20px;
+            color: #4d3ba8;
+        }
+        p {
+            text-align: center;
+            margin-bottom: 30px;
+            font-size: 1.1em;
+        }
+        .button-container {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        button {
+            padding: 15px 30px;
+            border: none;
+            border-radius: 25px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            color: white;
+        }
+        #downloadBtn { background-color: #28a745; }
+        #clearBtn { background-color: #dc3545; }
+        button:hover { transform: translateY(-3px); box-shadow: 0 4px 8px rgba(0,0,0,0.2); }
+        #log-preview {
+            width: 100%;
+            height: 300px;
+            background-color: #2d3436;
+            color: #dfe6e9;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            padding: 10px;
+            font-family: 'Courier New', Courier, monospace;
+            white-space: pre;
+            overflow: auto;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="panel">
+        <h1>Accuracy Log Admin Panel</h1>
+        <p>Manage the accuracy data collected in this browser.</p>
+
+        <div class="button-container">
+            <button id="downloadBtn" onclick="downloadCSV()">Download Log as CSV</button>
+            <button id="clearBtn" onclick="clearLog()">Clear All Log Data</button>
+        </div>
+
+        <h3>Log Preview:</h3>
+        <div id="log-preview">No log data found.</div>
+    </div>
+
+    <script>
+        function displayLogPreview() {
+            const logData = localStorage.getItem('accuracyLog');
+            const previewEl = document.getElementById('log-preview');
+            if (logData && JSON.parse(logData).length > 0) {
+                // Pretty print the JSON for better readability
+                previewEl.textContent = JSON.stringify(JSON.parse(logData), null, 2);
+            } else {
+                previewEl.textContent = 'No log data found.';
+            }
+        }
+
+        function convertToCSV(logArray) {
+            const headers = Object.keys(logArray[0]);
+            const csvRows = [];
+            
+            // Add header row
+            csvRows.push(headers.join(','));
+
+            // Add data rows
+            for (const row of logArray) {
+                const values = headers.map(header => {
+                    const escaped = ('' + row[header]).replace(/"/g, '""'); // Escape double quotes
+                    return `"${escaped}"`; // Wrap every value in double quotes
+                });
+                csvRows.push(values.join(','));
+            }
+
+            return csvRows.join('\n');
+        }
+
+        function downloadCSV() {
+            const logData = JSON.parse(localStorage.getItem('accuracyLog'));
+            if (!logData || logData.length === 0) {
+                alert('No log data to download.');
+                return;
+            }
+
+            const csvContent = convertToCSV(logData);
+            const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+            
+            // Create a link to trigger the download
+            const link = document.createElement('a');
+            const url = URL.createObjectURL(blob);
+            link.setAttribute('href', url);
+            link.setAttribute('download', 'accuracy_log.csv');
+            link.style.visibility = 'hidden';
+            
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        }
+
+        function clearLog() {
+            const isConfirmed = confirm('Are you sure you want to permanently delete all log data from this browser? This action cannot be undone.');
+            if (isConfirmed) {
+                localStorage.removeItem('accuracyLog');
+                alert('Log data has been cleared.');
+                displayLogPreview(); // Update the preview
+            }
+        }
+
+        // Display the log preview when the page loads
+        document.addEventListener('DOMContentLoaded', displayLogPreview);
+    </script>
+</body>
+</html>

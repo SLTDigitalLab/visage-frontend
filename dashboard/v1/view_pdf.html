@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>User Guide Preview</title>
+    <style>
+       
+        #pdfViewer { 
+            width: 100%; 
+            max-width: 800px; 
+            margin: 20px auto; 
+            padding: 10px; 
+            border: 1px solid #ccc; 
+            border-radius: 8px; 
+            overflow-y: auto; 
+            max-height: 80vh; 
+        }
+        canvas { 
+            display: block; 
+            margin: 10px auto; 
+        }
+        #controls {
+            display: flex; 
+            justify-content: center; 
+            margin-bottom: 20px; 
+        }
+        #controls button {
+            margin: 0 10px; 
+            padding: 10px 20px; 
+            background-color: #007bff; 
+            color: white; 
+            border: none; 
+            border-radius: 5px; 
+            cursor: pointer; 
+        }
+        #controls button:disabled {
+            background-color: #ccc; 
+        }
+    </style>
+</head>
+<body>
+    
+          
+
+       
+    
+    <div id="controls">
+        <button id="prevPage" disabled>Previous</button>
+        <button id="nextPage" disabled>Next</button>
+    </div>
+
+    <div id="pdfViewer">
+        <canvas id="pdfCanvas"></canvas>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/2.10.377/pdf.min.js"></script>
+    <script>
+        const pdfUrl = "assets/manual/User-Manual.pdf";
+        const pdfCanvas = document.getElementById("pdfCanvas");
+        const prevPageBtn = document.getElementById("prevPage");
+        const nextPageBtn = document.getElementById("nextPage");
+        let pdfDoc = null;
+        let currentPage = 1;
+        const maxPages = 15;  // Limit to first 15 pages
+
+        function loadPdf() {
+            const loadingTask = pdfjsLib.getDocument(pdfUrl);
+            loadingTask.promise.then((pdf) => {
+                pdfDoc = pdf;
+                if (pdfDoc.numPages > 1) {
+                    nextPageBtn.disabled = false; // Enable Next button if more than 1 page
+                }
+                renderPage(currentPage);
+            });
+        }
+
+        function renderPage(pageNum) {
+            pdfDoc.getPage(pageNum).then((page) => {
+                const viewport = page.getViewport({ scale: 1 });
+                pdfCanvas.height = viewport.height;
+                pdfCanvas.width = viewport.width;
+                const renderContext = {
+                    canvasContext: pdfCanvas.getContext("2d"),
+                    viewport: viewport,
+                };
+                page.render(renderContext);
+                updatePageButtons();
+            });
+        }
+
+        function updatePageButtons() {
+            prevPageBtn.disabled = currentPage <= 1;
+            nextPageBtn.disabled = currentPage >= Math.min(pdfDoc.numPages, maxPages);
+        }
+
+        prevPageBtn.addEventListener("click", () => {
+            if (currentPage <= 1) return;
+            currentPage--;
+            renderPage(currentPage);
+        });
+
+        nextPageBtn.addEventListener("click", () => {
+            if (currentPage >= Math.min(pdfDoc.numPages, maxPages)) return;
+            currentPage++;
+            renderPage(currentPage);
+        });
+
+        // Load PDF when the page is loaded
+        window.onload = loadPdf;
+    </script>
+</body>
+</html>

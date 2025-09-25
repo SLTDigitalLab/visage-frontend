@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <!-- Title -->
+    <title>IENTRADA | The Embryo</title>
+
+    <!-- Meta -->
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta property="og:title" content="IENTRADA | The Embryo">
+    <meta name="format-detection" content="telephone=no">
+
+    <!-- Mobile Specific -->
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <!-- Favicon icon -->
+    <link rel="shortcut icon" type="image/x-icon" href="../images/favicon.png">
+
+    <link href="../vendor/jqvmap/css/jqvmap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="../vendor/chartist/css/chartist.min.css">
+    <link href="../vendor/bootstrap-select/dist/css/bootstrap-select.min.css" rel="stylesheet">
+
+    <link class="main-css" href="../css/style.css" rel="stylesheet">
+
+    <link href="../../../cdn.lineicons.com/2.0/LineIcons.css" rel="stylesheet">
+    <style>
+        .fab-container {
+            position: fixed;
+            bottom: 16px;
+            left: 50%;
+            transform: translateX(-50%);
+        }
+
+        .fab-btn {
+            width: 60px;
+            height: 60px;
+            border-radius: 30px;
+            background: #4267B2;
+            color: #fff;
+            border: none;
+            box-shadow: 2px 2px 4px rgba(0, 0, 0, 0.4);
+            font-size: 24px;
+        }
+
+        .fab-btn:not(:last-child) {
+            margin-right: 16px;
+        }
+
+        .fab-btn:hover {
+            background: #385898;
+        }
+    </style>
+    <script defer src="face-api.min.js"></script>
+    <script defer src="script_in.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script>
+        function logout() {
+            localStorage.clear();
+            window.location.href = '../index.html';
+        }
+    </script>
+
+    <script>
+        async function getLoginDataAndValidate() {
+            function getLoginData() {
+                const username = localStorage.getItem('username');
+                const apiKey = localStorage.getItem('apiKey');
+
+                // Check if both username and apiKey are available
+                if (username && apiKey) {
+                    return { username, apiKey };
+                } else {
+                    window.location.href = '../login.html';
+                }
+            }
+
+            async function validate_user(user, apiKey) {
+                try {
+                    // Use the fetch API to send the FormData to verify.php
+                    const response = await fetch('https://ientrada.raccoon-ai.io/api/login', {
+                        method: 'POST',
+                        headers: { API: apiKey.toString(), user: user.toString() },
+                        mode: 'cors'
+                    });
+
+                    const data = await response.json();
+                    console.log(data);
+
+                    if (data['login'] === false) {
+                        return 'false';
+                    } else {
+                        return 'true';
+                    }
+                } catch (error) {
+                    console.error('Error:', error);
+                }
+            }
+
+            const data_1 = getLoginData();
+            console.log(data_1);
+
+            const validator_pr = await validate_user(data_1.username, data_1.apiKey);
+            console.log(validator_pr);
+            if (validator_pr === 'false') {
+                localStorage.clear();
+                window.location.href = '../login.html';
+            }
+        }
+
+        // Call the async function
+        getLoginDataAndValidate();
+    </script>
+
+</head>
+
+<body>
+
+    <!--*******************
+        Preloader start
+    ********************-->
+    <div id="preloader">
+        <div class="sk-three-bounce">
+            <div class="sk-child sk-bounce1"></div>
+            <div class="sk-child sk-bounce2"></div>
+            <div class="sk-child sk-bounce3"></div>
+        </div>
+    </div>
+    <!--*******************
+        Preloader end
+    ********************-->
+
+    <!--**********************************
+        Main wrapper start
+    ***********************************-->
+    <div id="main-wrapper">
+
+        <!--**********************************
+            Nav header start
+        ***********************************-->
+        <div class="nav-header">
+            <a href="index.html" class="brand-logo">
+                <img class="logo-abbr" src="../images/logo.png" alt="">
+                <img class="logo-compact" src="../images/logo-text.png" alt="">
+                <img class="brand-title" src="../images/logo-text.png" alt="">
+            </a>
+
+            <div class="nav-control">
+                <div class="hamburger">
+                    <span class="line"></span><span class="line"></span><span class="line"></span>
+                </div>
+            </div>
+        </div>
+        <!--**********************************
+            Nav header end
+        ***********************************-->
+
+        <!--**********************************
+            Header start
+        ***********************************-->
+        <div class="header">
+            <div class="header-content">
+                <nav class="navbar navbar-expand">
+                    <div class="collapse navbar-collapse justify-content-between">
+                        <div class="header-left">
+                            <div class="dashboard_bar">
+                                Ientrada
+                            </div>
+                        </div>
+
+                        <ul class="navbar-nav header-right">
+                            <li class="nav-item dropdown notification_dropdown">
+                                <a class="nav-link bell dz-theme-mode" href="javascript:void(0);">
+                                    <i id="icon-light" class="fas fa-sun"></i>
+                                    <i id="icon-dark" class="fas fa-moon"></i>
+
+                                </a>
+                            </li>
+                            <li class="nav-item dropdown notification_dropdown">
+                                <a class="nav-link dz-fullscreen" href="javascript:void(0);">
+                                    <svg id="icon-full" viewBox="0 0 24 24" width="26" height="26" stroke="currentColor"
+                                        stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"
+                                        class="css-i6dzq1">
+                                        <path
+                                            d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3">
+                                        </path>
+                                    </svg>
+                                    <svg id="icon-minimize" width="26" height="26" viewBox="0 0 24 24" fill="none"
+                                        stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                                        stroke-linejoin="round" class="feather feather-minimize">
+                                        <path
+                                            d="M8 3v3a2 2 0 0 1-2 2H3m18 0h-3a2 2 0 0 1-2-2V3m0 18v-3a2 2 0 0 1 2-2h3M3 16h3a2 2 0 0 1 2 2v3">
+                                        </path>
+                                    </svg>
+                                </a>
+                            </li>
+                            <li class="nav-item dropdown header-profile">
+                                <a class="nav-link" href="javascript:void(0);" role="button" data-bs-toggle="dropdown">
+                                    <div class="header-info">
+                                        <span>The Embryo</span> <!-- ADD SESSION RESULTS-->
+                                        <small>Gate</small>
+                                    </div>
+                                    <img src="../images/profile/pic1.jpg" width="20" alt="">
+                                </a>
+                                <div class="dropdown-menu dropdown-menu-end">
+                                    <a onclick="logout()" class="dropdown-item ai-icon">
+                                        <svg id="icon-logout" xmlns="http://www.w3.org/2000/svg" class="text-danger"
+                                            width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                            stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                            <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
+                                            <polyline points="16 17 21 12 16 7"></polyline>
+                                            <line x1="21" y1="12" x2="9" y2="12"></line>
+                                        </svg>
+                                        <span class="ms-2">Logout </span>
+                                    </a>
+                                </div>
+                            </li>
+                        </ul>
+                    </div>
+                </nav>
+            </div>
+        </div>
+        <!--**********************************
+            Header end ti-comment-alt
+        ***********************************-->
+
+        <!--**********************************
+            Sidebar start
+        ***********************************-->
+        <div class="deznav">
+            <div class="deznav-scroll">
+                <ul class="metismenu" id="menu">
+                    <li>
+                        <a class="ai-icon" href="index.html" aria-expanded="false">
+                            <i class="flaticon-381-fingerprint"></i>
+                            <span class="nav-text">Normal</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a class="ai-icon" href="in.html" aria-expanded="false">
+                            <i class="flaticon-381-diamond"></i>
+                            <span class="nav-text">Entrance</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a class="ai-icon" href="out.html" aria-expanded="false">
+                            <i class="flaticon-381-privacy"></i>
+                            <span class="nav-text">Exit</span>
+                        </a>
+                    </li>
+
+                </ul>
+
+                <div class="plus-box">
+                    <a href="" class="text-danger" data-bs-toggle="modal"></a>
+                </div>
+                <div class="copyright">
+                    <p><strong>IENTRADA</strong> © 2024 All Rights Reserved</p>
+                    <p>Product by The Embryo</p>
+                </div>
+            </div>
+        </div>
+        <!--**********************************
+            Sidebar end
+        ***********************************-->
+
+        <!--**********************************
+            Content body start
+        ***********************************-->
+        <div class="content-body default-height default-height">
+            <!-- row -->
+            <div class="container-fluid">
+                <div class="row">
+                    <div id="verify-box" class="col-12">
+                        <div class="card">
+                            <video id="video" width="100%" height="100%" autoplay muted></video>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!--**********************************
+            Content body end
+        ***********************************-->
+
+
+        <!--**********************************
+            Footer start
+        ***********************************-->
+        <div class="footer">
+            <div class="copyright">
+                <p>Copyright © Designed &amp; Developed by <a href="https://www.sltdigitallab.lk/" target="_blank">The
+                        Embryo</a> 2024</p>
+            </div>
+        </div>
+
+    </div>
+    <div class="fab-container">
+        <a href="in.html"><button class="fab-btn">IN</button></a>
+        <a href="out.html"><button class="fab-btn">OUT</button></a>
+    </div>
+    <!--**********************************
+        Main wrapper end
+    ***********************************-->
+
+    <!--**********************************
+        Scripts
+    ***********************************-->
+    <!-- Required vendors -->
+    <script src="../vendor/global/global.min.js"></script>
+    <script src="../vendor/bootstrap-select/dist/js/bootstrap-select.min.js"></script>
+
+
+    <!-- Dashboard 1 -->
+    <script src="../js/dashboard/dashboard-1.js"></script>
+    <script src="../js/custom.min.js"></script>
+    <script src="../js/deznav-init.js"></script>
+    <script src="../js/demo.js"></script>
+
+
+
+
+</body>
+
+</html>

@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Database Connection Form</title>
+    <link rel="stylesheet" href="log.css">
+
+</head>
+
+<body>
+    <div class="navbar">
+        <img src="slt1.jpg" alt="Logo" /> <!-- Replace with your logo image -->
+
+    </div>
+
+    <div class="form-wrapper">
+        <div class="form-container">
+            <h2>Enter Database Details</h2>
+
+            <form action="test.php" method="POST">
+                <div class="form-group">
+                    <label for="db_url">Database URL</label>
+                    <input type="text" id="db_url" name="db_url" placeholder="Enter Database URL" required>
+                </div>
+                <div class="form-group">
+                    <label for="db_port">Port</label>
+                    <input type="number" id="db_port" name="db_port" placeholder="Enter Port" required>
+                </div>
+                <div class="form-group">
+                    <label for="db_service">Service Name</label>
+                    <input type="text" id="db_service" name="db_service" placeholder="Enter Service Name" required>
+                </div>
+                <div class="form-group">
+                    <label for="db_user">Username</label>
+                    <input type="text" id="db_user" name="db_user" placeholder="Enter Username" required>
+                </div>
+                <div class="form-group">
+                    <label for="db_password">Password</label>
+                    <input type="password" id="db_password" name="db_password" placeholder="Enter Password" required>
+                </div>
+
+                <button type="submit" class="btn">Submit</button>
+            </form>
+        </div>
+    </div>
+</body>
+
+</html>

@@ -1,0 +1,1256 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Enhanced Attendance Tracking</title>
+
+    <!-- External Libraries -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.js"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.css" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <style>
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+
+            to {
+                opacity: 1;
+            }
+        }
+
+        @keyframes slideIn {
+            from {
+                transform: translateY(10px);
+                opacity: 0;
+            }
+
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        .modal-content {
+            animation: slideIn 0.3s ease-out;
+            transform: translateY(0);
+            opacity: 1;
+            transition: transform 0.2s ease-out, opacity 0.2s ease-out;
+            position: relative;
+            z-index: 10000;
+        }
+
+        .modal-backdrop {
+            animation: fadeIn 0.2s ease-out;
+            backdrop-filter: blur(4px);
+        }
+
+        .custom-marker {
+            background: transparent;
+            border: none;
+        }
+
+        .map-container {
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .map-container.loaded {
+            opacity: 1;
+        }
+
+        .leaflet-container {
+            z-index: 1;
+        }
+
+        .modal-container {
+            opacity: 1 !important;
+            visibility: visible;
+            transition: opacity 0.3s ease-out, visibility 0.3s ease-out;
+        }
+
+        .modal-container.hidden {
+            opacity: 0 !important;
+            visibility: hidden;
+        }
+
+        .scrollbar-hide::-webkit-scrollbar {
+            display: none;
+        }
+
+        .attendance-chart {
+            max-width: 100%;
+            height: 200px;
+        }
+
+        .tooltip {
+            position: relative;
+        }
+
+        .tooltip:before {
+            content: attr(data-tip);
+            position: absolute;
+            background: #1e293b;
+            color: white;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 12px;
+            white-space: nowrap;
+            opacity: 0;
+            transition: opacity 0.2s;
+            bottom: 100%;
+            left: 50%;
+            transform: translateX(-50%);
+            margin-bottom: 4px;
+            pointer-events: none;
+            z-index: 20;
+        }
+
+        .tooltip:hover:before {
+            opacity: 1;
+        }
+
+        .stat-card {
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+        }
+
+        .location-item {
+            transition: all 0.2s;
+        }
+
+        .location-item:hover {
+            background-color: #f8fafc;
+            transform: translateX(4px);
+        }
+
+        #refreshIndicator {
+            animation: fadeIn 0.3s ease-out;
+        }
+    </style>
+</head>
+
+<body class="bg-gray-50 min-h-screen">
+    <!-- Header -->
+    <header class="bg-white border-b border-gray-200 sticky top-0 z-10">
+        <div class="container mx-auto px-6 py-4">
+            <div class="flex items-center justify-between">
+                <h1 class="text-2xl font-bold text-gray-900">Attendance Dashboard</h1>
+                <div class="flex items-center gap-4">
+                    <div class="relative">
+                        <input type="text" placeholder="Search employees..."
+                            class="text-sm border rounded-lg pl-9 pr-3 py-2 w-64 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                            oninput="searchEmployees(this.value)">
+                        <i data-lucide="search"
+                            class="w-4 h-4 text-gray-400 absolute left-3 top-1/2 transform -translate-y-1/2"></i>
+                    </div>
+                    <select
+                        class="text-sm border rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                        onchange="filterByStatus(this.value)">
+                        <option value="all">All Status</option>
+                        <option value="on time">On Time</option>
+                        <option value="late">Late</option>
+                        <option value="remote">Remote</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="container mx-auto px-6 py-8">
+        <!-- Stats Overview -->
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
+            <!-- employee Stats -->
+            <div class="stat-card bg-white rounded-xl p-4 border border-gray-100" data-stat="employee">
+                <div class="flex items-center gap-3">
+                    <div class="w-12 h-12 rounded-xl bg-green-100 flex items-center justify-center">
+                        <i data-lucide="users" class="w-6 h-6 text-green-600"></i>
+                    </div>
+                    <div>
+                        <p class="text-sm font-medium text-gray-500">Employees</p>
+                        <div class="flex items-baseline gap-2">
+                            <h3 class="text-2xl font-bold text-gray-900 count">-</h3>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Present Stats -->
+            <div class="stat-card bg-white rounded-xl p-4 border border-gray-100" data-stat="present">
+                <div class="flex items-center gap-3">
+                    <div class="w-12 h-12 rounded-xl bg-green-100 flex items-center justify-center">
+                        <i data-lucide="users" class="w-6 h-6 text-green-600"></i>
+                    </div>
+                    <div>
+                        <p class="text-sm font-medium text-gray-500">Present</p>
+                        <div class="flex items-baseline gap-2">
+                            <h3 class="text-2xl font-bold text-gray-900 count">-</h3>
+                            <span class="text-sm font-medium text-green-600 percentage">-%</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Late Stats -->
+            <div class="stat-card bg-white rounded-xl p-4 border border-gray-100" data-stat="late">
+                <div class="flex items-center gap-3">
+                    <div class="w-12 h-12 rounded-xl bg-yellow-100 flex items-center justify-center">
+                        <i data-lucide="clock" class="w-6 h-6 text-yellow-600"></i>
+                    </div>
+                    <div>
+                        <p class="text-sm font-medium text-gray-500">Late</p>
+                        <div class="flex items-baseline gap-2">
+                            <h3 class="text-2xl font-bold text-gray-900 count">-</h3>
+                            <span class="text-sm font-medium text-yellow-600 percentage">-%</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Absent Stats -->
+            <div class="stat-card bg-white rounded-xl p-4 border border-gray-100" data-stat="absent">
+                <div class="flex items-center gap-3">
+                    <div class="w-12 h-12 rounded-xl bg-red-100 flex items-center justify-center">
+                        <i data-lucide="x" class="w-6 h-6 text-red-600"></i>
+                    </div>
+                    <div>
+                        <p class="text-sm font-medium text-gray-500">Absent</p>
+                        <div class="flex items-baseline gap-2">
+                            <h3 class="text-2xl font-bold text-gray-900 count">-</h3>
+                            <span class="text-sm font-medium text-red-600 percentage">-%</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Map and Activity List Grid -->
+        <div class="grid lg:grid-cols-5 gap-8">
+            <!-- Map Section -->
+            <div class="lg:col-span-3 bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
+                <div class="p-6">
+                    <div class="flex items-center justify-between mb-6">
+                        <div>
+                            <h2 class="text-xl font-semibold text-gray-900">Live Attendance</h2>
+                            <div class="flex gap-4 mt-2">
+                                <span class="flex items-center text-sm">
+                                    <span class="w-2.5 h-2.5 rounded-full bg-green-500 mr-1.5"></span>
+                                    Present
+                                </span>
+                                <span class="flex items-center text-sm">
+                                    <span class="w-2.5 h-2.5 rounded-full bg-yellow-500 mr-1.5"></span>
+                                    Late
+                                </span>
+                                <span class="flex items-center text-sm">
+                                    <span class="w-2.5 h-2.5 rounded-full bg-blue-500 mr-1.5"></span>
+                                    Remote
+                                </span>
+                            </div>
+                        </div>
+                        <div class="flex gap-2">
+                            <select
+                                class="text-sm border rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                                onchange="filterLocations(this.value)">
+                                <option value="all">All Locations</option>
+                                <option value="colombo">Colombo</option>
+                                <option value="kandy">Kandy</option>
+                                <option value="galle">Galle</option>
+                            </select>
+                            <button class="p-2 hover:bg-gray-100 rounded-lg tooltip" data-tip="Refresh Map"
+                                onclick="refreshMap()">
+                                <i data-lucide="refresh-cw" class="w-5 h-5 text-gray-600"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Loading State -->
+                    <div id="mapLoadingState" class="hidden">
+                        <div class="flex items-center justify-center h-[600px] bg-gray-50 rounded-xl">
+                            <div class="text-center">
+                                <div class="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-500 mx-auto">
+                                </div>
+                                <p class="mt-4 text-gray-600">Loading attendance data...</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Error State -->
+                    <div id="mapErrorState" class="hidden">
+                        <div class="flex items-center justify-center h-[600px] bg-gray-50 rounded-xl">
+                            <div class="text-center">
+                                <i data-lucide="alert-circle" class="w-12 h-12 text-red-500 mx-auto"></i>
+                                <p class="mt-4 text-gray-900 font-medium">Failed to load attendance data</p>
+                                <p class="mt-2 text-gray-600">Please try again later</p>
+                                <button onclick="retryFetch()"
+                                    class="mt-4 px-4 py-2 bg-blue-500 text-white rounded-lg hover:bg-blue-600">
+                                    Retry
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Map Container -->
+                    <div class="map-container">
+                        <div id="map" class="h-[600px] w-full rounded-xl"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Activity List -->
+            <div class="lg:col-span-2 bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
+                <div class="p-4 border-b">
+                    <h2 class="text-xl font-semibold text-gray-900">Recent Activity</h2>
+                </div>
+                <div id="locationList"
+                    class="divide-y divide-gray-100 max-h-[calc(100vh-300px)] overflow-y-auto scrollbar-hide">
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Location Detail Modal -->
+    <div id="locationModal" class="modal-container fixed inset-0 bg-gray-900/50 backdrop-blur-sm hidden"
+        style="z-index: 9999;">
+        <div class="fixed inset-0 flex items-center justify-center p-4">
+            <div class="bg-white rounded-2xl shadow-xl max-w-4xl w-full max-h-[90vh] overflow-hidden modal-content">
+                <div class="flex justify-between items-start p-6 border-b">
+                    <div>
+                        <h3 id="modalName" class="text-xl font-semibold text-gray-900"></h3>
+                        <p id="modalDepartment" class="text-sm text-gray-500 mt-1"></p>
+                    </div>
+                    <button onclick="closeLocationModal()" class="text-gray-400 hover:text-gray-500">
+                        <i data-lucide="x" class="w-5 h-5"></i>
+                    </button>
+                </div>
+                <div class="p-6">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <!-- Attendance Details -->
+                        <div>
+                            <h4 class="text-sm font-medium text-gray-500 mb-4">Attendance Details</h4>
+                            <div class="space-y-4">
+                                <div class="flex justify-between items-center">
+                                    <span class="text-sm text-gray-500">Check-in Time</span>
+                                    <span id="modalCheckIn" class="text-sm font-medium text-gray-900"></span>
+                                </div>
+                                <div class="flex justify-between items-center">
+                                    <span class="text-sm text-gray-500">Expected Time</span>
+                                    <span id="modalExpected" class="text-sm font-medium text-gray-900"></span>
+                                </div>
+                                <div class="flex justify-between items-center">
+                                    <span class="text-sm text-gray-500">Location</span>
+                                    <span id="modalLocation" class="text-sm font-medium text-gray-900"></span>
+                                </div>
+                                <div class="flex justify-between items-center">
+                                    <span class="text-sm text-gray-500">Device</span>
+                                    <span id="modalDevice" class="text-sm font-medium text-gray-900"></span>
+                                </div>
+                                <div class="flex justify-between items-center">
+                                    <span class="text-sm text-gray-500">Status</span>
+                                    <span id="modalStatus"></span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Recent Activity -->
+                    <div class="mt-8">
+                        <h4 class="text-sm font-medium text-gray-500 mb-4">Recent Activity</h4>
+                        <div id="modalActivityList" class="space-y-4"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Refresh Indicator -->
+    <div id="refreshIndicator" class="hidden fixed bottom-4 right-4 bg-white rounded-lg shadow-lg p-4">
+        <div class="flex items-center gap-2">
+            <i data-lucide="refresh-cw" class="w-4 h-4 text-blue-500 animate-spin"></i>
+            <span class="text-sm text-gray-600">Updating attendance data...</span>
+        </div>
+    </div>
+
+    <script>
+        // API Configuration
+        const API_CONFIG = {
+            endpoint: 'https://ientrada.raccoon-ai.io/api/map_data',
+            headers: {
+                'api': '26PytkCBcZ',  // Replace with your actual API key
+                'user': 'slt_interns', // Replace with your actual user key
+                'Content-Type': 'application/json'
+            }
+        };
+
+        // Global variables
+        let map;
+        let markers = [];
+        let isMapInitialized = false;
+        let currentLocationData = [];
+
+        // Initialize map and data
+        async function initializeApp() {
+            try {
+                await initializeMap();
+                await initializeRealTimeUpdates();
+                lucide.createIcons();
+            } catch (error) {
+                console.error('Failed to initialize app:', error);
+                showErrorState();
+            }
+        }
+
+        // Initialize map
+        async function initializeMap() {
+            if (isMapInitialized) return;
+
+            try {
+                showLoadingState();
+
+                map = L.map('map', {
+                    zoomControl: true,
+                    scrollWheelZoom: true,
+                    minZoom: 6,
+                    maxZoom: 18
+                }).setView([7.8731, 80.7718], 8);
+
+                L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                    attribution: '© OpenStreetMap contributors',
+                    crossOrigin: true,
+                    maxZoom: 19
+                }).addTo(map);
+
+                document.querySelector('.map-container').classList.add('loaded');
+                hideLoadingState();
+                isMapInitialized = true;
+
+                // Add resize handler
+                window.addEventListener('resize', debounce(() => {
+                    if (map) map.invalidateSize();
+                }, 250));
+
+            } catch (error) {
+                console.error('Map initialization failed:', error);
+                showErrorState();
+            }
+        }
+
+        // Fetch location data
+        async function fetchLocationData() {
+            try {
+                showRefreshIndicator();
+
+                const response = await fetch(API_CONFIG.endpoint, {
+                    method: 'POST',
+                    headers: API_CONFIG.headers
+                });
+
+                if (!response.ok) {
+                    throw new Error(`API Error: ${response.status} ${response.statusText}`);
+                }
+
+                const result = await response.json();
+                hideRefreshIndicator();
+
+                // Check the process status
+                if (result.process === 'failed') {
+                    throw new Error(result.msg || 'API request failed');
+                }
+
+                // Handle empty data case
+                if (!result.data || result.data.length === 0) {
+                    console.log('No attendance data available');
+                    return [];
+                }
+
+                // Data is available and valid
+                updateStats(result);
+                return result.data;
+            } catch (error) {
+                console.error('Failed to fetch location data:', error);
+                hideRefreshIndicator();
+                showErrorNotification(error.message || 'Failed to load attendance data');
+                return [];
+            }
+        }
+
+        function validateLocationData(data) {
+            if (!Array.isArray(data)) return [];
+
+            return data.map(item => ({
+                name: item.name || 'Unknown Location',
+                lat: parseFloat(item.lat) || 0,
+                lon: parseFloat(item.lon) || 0,
+                device: item.device || 'Unknown Device',
+                timestamp: item.timestamp || new Date().toISOString(),
+                status: item.status || 'Unknown',
+                user: item.user || 'Unknown User',
+                department: item.department || 'Unknown Department',
+                checkInTime: item.checkInTime || 'N/A',
+                expectedTime: item.expectedTime || 'N/A',
+                accessCount: parseInt(item.accessCount) || 0,
+                recentActivity: Array.isArray(item.recentActivity) ? item.recentActivity : []
+            }));
+        }
+
+        // Transform API data
+        function transformApiData(data) {
+            if (!Array.isArray(data)) {
+                console.error('Expected array for transformation, received:', typeof data);
+                return [];
+            }
+
+            return data.map(item => ({
+                name: item.location_name || 'Unknown Location',
+                lat: parseFloat(item.latitude) || 0,
+                lon: parseFloat(item.longitude) || 0,
+                device: item.device_type || 'Unknown Device',
+                timestamp: item.check_in_time || new Date().toISOString(),
+                status: determineStatus(item.check_in_time, item.expected_time),
+                user: item.employee_name || 'Unknown User',
+                department: item.department || 'Unknown Department',
+                checkInTime: formatTime(item.check_in_time),
+                expectedTime: formatTime(item.expected_time),
+                accessCount: parseInt(item.access_count) || 0,
+                recentActivity: transformActivityData(item.recent_activity || [])
+            }));
+        }
+
+        // Display locations on map
+        async function displayLocations(filter = null) {
+            try {
+                const rawData = await fetchLocationData();
+                const data = validateLocationData(rawData);
+                currentLocationData = data;
+                let filteredData = data;
+
+                if (filter) {
+                    filteredData = filterData(data, filter);
+                }
+
+                // Clear existing markers
+                clearMarkers();
+
+                // Add new markers
+                filteredData.forEach(location => {
+                    if (isValidLocation(location)) {
+                        addMarkerToMap(location);
+                    }
+                });
+
+                // Update UI
+                updateLocationList(filteredData);
+                
+
+                // Show empty state if no data
+                if (data.length === 0) {
+                    showEmptyState();
+                } else {
+                    hideEmptyState();
+                }
+
+            } catch (error) {
+                console.error('Error displaying locations:', error);
+                showErrorNotification('Failed to update attendance data');
+                showErrorState();
+            }
+        }
+
+        function showEmptyState() {
+            const mapContainer = document.querySelector('.map-container');
+            if (mapContainer) {
+                mapContainer.innerHTML = `
+                    <div class="flex items-center justify-center h-[600px] bg-gray-50 rounded-xl">
+                        <div class="text-center">
+                            <i data-lucide="users" class="w-12 h-12 text-gray-400 mx-auto"></i>
+                            <p class="mt-4 text-gray-900 font-medium">No Attendance Data</p>
+                            <p class="mt-2 text-gray-600">There are no employees checked in at the moment</p>
+                            <button onclick="refreshMap()" 
+                                    class="mt-4 px-4 py-2 bg-blue-500 text-white rounded-lg hover:bg-blue-600">
+                                Refresh Data
+                            </button>
+                        </div>
+                    </div>
+                `;
+                lucide.createIcons();
+            }
+        }
+
+        function hideEmptyState() {
+            const mapContainer = document.querySelector('.map-container');
+            if (mapContainer && !document.getElementById('map')) {
+                mapContainer.innerHTML = '<div id="map" class="h-[600px] w-full rounded-xl"></div>';
+                initializeMap();
+            }
+        }
+
+        function updateStats(response) {
+            // Get the stats object, handling both direct and nested data structures
+            const stats = response.stats || (response.data && response.data.stats);
+            
+            // If no stats are found, log error and return
+            if (!stats) {
+                console.error('No stats found in the data');
+                return;
+            }
+        
+            // Helper function to update a single stat card
+            const updateStatCard = (statType, count, percentage) => {
+                const card = document.querySelector(`[data-stat="${statType}"]`);
+                if (card) {
+                    const countElement = card.querySelector('.count');
+                    const percentageElement = card.querySelector('.percentage');
+                    
+                    if (countElement) {
+                        countElement.textContent = count || '0';
+                    }
+                    
+                    if (percentageElement) {
+                        percentageElement.textContent = `${(percentage || 0).toFixed(2)}%`;
+                    }
+                }
+            };
+        
+            // Update total employees
+            updateStatCard('employee', stats.total_employees, 100);
+        
+            // Update present employees
+            if (stats.present) {
+                updateStatCard('present', stats.present.count, stats.present.percentage);
+            }
+        
+            // Update late employees
+            if (stats.late) {
+                updateStatCard('late', stats.late.count, stats.late.percentage);
+            }
+        
+            // Update absent employees
+            if (stats.absent) {
+                updateStatCard('absent', stats.absent.count, stats.absent.percentage);
+            }
+        }
+
+        function updateAttendanceStats(data) {
+            if (!Array.isArray(data)) {
+                console.error('Invalid data for stats update:', data);
+                return;
+            }
+
+            // Calculate totals for each status
+            const stats = data.reduce((acc, curr) => {
+                const status = curr.status.toLowerCase();
+                acc[status] = (acc[status] || 0) + 1;
+                return acc;
+            }, {});
+
+            const total = Object.values(stats).reduce((a, b) => a + b, 0);
+
+            // Update the stats cards
+            updateStatCard('employee', stats['total_employees'] || 0, total);
+            updateStatCard('present', stats['on time'] || 0, total);
+            updateStatCard('late', stats['late'] || 0, total);
+            updateStatCard('absent', stats['absent'] || 0, total);
+        }
+
+        function updateStatCard(type, count, total) {
+            const card = document.querySelector(`[data-stat="${type}"]`);
+            if (!card) {
+                console.warn(`Stat card not found for type: ${type}`);
+                return;
+            }
+
+            const countElement = card.querySelector('.count');
+            const percentageElement = card.querySelector('.percentage');
+
+            if (countElement) {
+                countElement.textContent = count;
+            }
+
+            if (percentageElement) {
+                const percentage = total > 0 ? Math.round((count / total) * 100) : 0;
+                percentageElement.textContent = `${percentage}%`;
+
+                // Update percentage color based on value
+                updatePercentageStyle(percentageElement, percentage, type);
+            }
+        }
+
+        function updatePercentageStyle(element, percentage, type) {
+            // Remove existing color classes
+            element.classList.remove(
+                'text-green-600', 'text-yellow-600', 'text-red-600',
+                'text-gray-600'
+            );
+
+            // Add appropriate color class based on type and percentage
+            switch (type) {
+                case 'present':
+                    element.classList.add(percentage >= 90 ? 'text-green-600' : 'text-yellow-600');
+                    break;
+                case 'late':
+                    element.classList.add(percentage <= 5 ? 'text-green-600' : 'text-yellow-600');
+                    break;
+                case 'absent':
+                    element.classList.add(percentage <= 2 ? 'text-green-600' : 'text-red-600');
+                    break;
+                default:
+                    element.classList.add('text-gray-600');
+            }
+        }
+
+        function calculatePercentage(value, total) {
+            if (total === 0) return 0;
+            return Math.round((value / total) * 100);
+        }
+
+        function initializeStats() {
+            updateAttendanceStats([
+                { status: 'on time' },
+                { status: 'on time' },
+                { status: 'late' },
+                { status: 'absent' }
+            ]);
+        }
+
+
+        function isValidLocation(location) {
+            return (
+                location &&
+                typeof location.lat === 'number' &&
+                typeof location.lon === 'number' &&
+                !isNaN(location.lat) &&
+                !isNaN(location.lon) &&
+                location.lat !== 0 &&
+                location.lon !== 0
+            );
+        }
+
+        function getMockData() {
+            return [
+                {
+                    location_name: "Colombo Head Office",
+                    latitude: "6.9271",
+                    longitude: "79.8612",
+                    device_type: "Biometric Scanner",
+                    check_in_time: "2025-01-15T09:23:14",
+                    expected_time: "2025-01-15T09:30:00",
+                    employee_name: "Perera, M.",
+                    department: "IT Department",
+                    access_count: "150",
+                    recent_activity: [
+                        {
+                            action_type: "check_in",
+                            timestamp: "2025-01-15T09:23:14"
+                        },
+                        {
+                            action_type: "check_out",
+                            timestamp: "2025-01-14T18:15:00"
+                        }
+                    ]
+                }
+                // Add more mock data as needed
+            ];
+        }
+
+        function clearMarkers() {
+            if (markers && Array.isArray(markers)) {
+                markers.forEach(marker => {
+                    if (marker && typeof marker.remove === 'function') {
+                        marker.remove();
+                    }
+                });
+                markers = [];
+            }
+        }
+
+        // Filter data based on criteria
+        function filterData(data, filter) {
+            return data.filter(location => {
+                if (filter.status) {
+                    return location.status.toLowerCase() === filter.status.toLowerCase();
+                }
+                if (filter.search) {
+                    const searchTerm = filter.search.toLowerCase();
+                    return (
+                        location.user.toLowerCase().includes(searchTerm) ||
+                        location.name.toLowerCase().includes(searchTerm) ||
+                        location.department.toLowerCase().includes(searchTerm)
+                    );
+                }
+                if (filter.location) {
+                    return location.name.toLowerCase().includes(filter.location.toLowerCase());
+                }
+                return true;
+            });
+        }
+
+        // Add marker to map
+        function addMarkerToMap(location) {
+            const marker = L.marker([location.lat, location.lon], {
+                icon: createCustomMarker(location.status)
+            }).addTo(map);
+
+            const popupContent = createPopupContent(location);
+            marker.bindPopup(popupContent);
+
+            marker.on('click', () => showLocationModal(location));
+            markers.push(marker);
+        }
+
+        // Create custom marker
+        function createCustomMarker(status) {
+            const color = getStatusColor(status);
+            return L.divIcon({
+                className: 'custom-marker',
+                html: `
+                    <div class="w-4 h-4 rounded-full relative" 
+                         style="background-color: ${color}; 
+                                box-shadow: 0 0 0 2px white, 0 0 0 4px ${color}44;
+                                transition: transform 0.2s ease;">
+                    </div>`,
+                iconSize: [16, 16],
+                iconAnchor: [8, 8]
+            });
+        }
+
+        // Create popup content
+        function createPopupContent(location) {
+            const statusStyle = getStatusStyle(location.status);
+            return `
+                <div class="text-sm p-1">
+                    <div class="font-semibold text-gray-900 mb-2">${location.name}</div>
+                    <div class="grid grid-cols-2 gap-x-3 gap-y-1 text-gray-600">
+                        <div>Employee:</div>
+                        <div class="font-medium">${location.user}</div>
+                        <div>Check-in:</div>
+                        <div class="font-medium">${location.checkInTime}</div>
+                        <div>Status:</div>
+                        <div class="font-medium">
+                            <span class="px-2 py-0.5 rounded-full text-xs ${statusStyle.bg} ${statusStyle.text}">
+                                ${location.status}
+                            </span>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        // Update location list
+        function updateLocationList(data) {
+            const locationList = document.getElementById('locationList');
+            locationList.innerHTML = data.map(location => {
+                const statusStyle = getStatusStyle(location.status);
+                return `
+                    <div class="location-item p-4 hover:bg-gray-50 cursor-pointer" 
+                         onclick="showLocationModal(${JSON.stringify(location).replace(/"/g, '&quot;')})">
+                        <div class="flex items-center justify-between">
+                            <div class="flex items-center space-x-3">
+                                <div class="flex-shrink-0 w-10 h-10 rounded-full bg-gray-100 flex items-center justify-center">
+                                    <span class="text-sm font-medium text-gray-600">
+                                        ${getInitials(location.user)}
+                                    </span>
+                                </div>
+                                <div>
+                                    <div class="text-sm font-medium text-gray-900">${location.user}</div>
+                                    <div class="text-xs text-gray-500 flex items-center gap-2">
+                                        ${location.name}
+                                        <span class="inline-flex items-center ${statusStyle.bg} ${statusStyle.text} text-xs px-2 py-0.5 rounded-full">
+                                            <i data-lucide="${statusStyle.icon}" class="w-3 h-3 mr-1"></i>
+                                            ${location.status}
+                                        </span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="text-right">
+                                <div class="text-sm font-medium text-gray-900">${location.checkInTime}</div>
+                                <div class="text-xs text-gray-500">Expected: ${location.expectedTime}</div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            lucide.createIcons();
+        }
+
+        // Modal handling
+        const locationModal = {
+            element: document.getElementById('locationModal'),
+            show(location) {
+                this.element.style.display = 'block';
+                requestAnimationFrame(() => this.element.classList.remove('hidden'));
+                document.body.style.overflow = 'hidden';
+                this.cleanup();
+                this.addEventListeners();
+                this.updateContent(location);
+            },
+            hide() {
+                this.element.classList.add('hidden');
+                setTimeout(() => {
+                    this.element.style.display = 'none';
+                    document.body.style.overflow = '';
+                    this.cleanup();
+                }, 300);
+            },
+            addEventListeners() {
+                this.escapeHandler = (e) => {
+                    if (e.key === 'Escape') this.hide();
+                };
+                document.addEventListener('keydown', this.escapeHandler);
+
+                this.clickHandler = (e) => {
+                    if (e.target === this.element) this.hide();
+                };
+                this.element.addEventListener('click', this.clickHandler);
+            },
+            cleanup() {
+                if (this.escapeHandler) {
+                    document.removeEventListener('keydown', this.escapeHandler);
+                }
+                if (this.clickHandler) {
+                    this.element.removeEventListener('click', this.clickHandler);
+                }
+            },
+            updateContent(location) {
+                document.getElementById('modalName').textContent = location.user;
+                document.getElementById('modalDepartment').textContent =
+                    `${location.department} • ${location.name}`;
+                document.getElementById('modalCheckIn').textContent = location.checkInTime;
+                document.getElementById('modalExpected').textContent = location.expectedTime;
+                document.getElementById('modalLocation').textContent = location.name;
+                document.getElementById('modalDevice').textContent = location.device;
+
+                const statusStyle = getStatusStyle(location.status);
+                document.getElementById('modalStatus').innerHTML = `
+                    <span class="px-2 py-1 rounded-full text-sm ${statusStyle.bg} ${statusStyle.text} 
+                          inline-flex items-center gap-1">
+                        <i data-lucide="${statusStyle.icon}" class="w-4 h-4"></i>
+                        ${location.status}
+                    </span>
+                `;
+
+                this.updateActivityList(location);
+                this.updateAttendanceChart(location);
+
+                lucide.createIcons();
+            },
+            updateActivityList(location) {
+                const activityList = document.getElementById('modalActivityList');
+                activityList.innerHTML = location.recentActivity.map(activity => `
+                    <div class="flex items-start gap-3">
+                        <div class="mt-1">
+                            <div class="w-2 h-2 rounded-full ${getActivityStatusColor(activity.status)}"></div>
+                        </div>
+                        <div class="flex-1 min-w-0">
+                            <div class="flex items-center justify-between">
+                                <p class="text-sm font-medium text-gray-900">${activity.action}</p>
+                                <span class="text-xs text-gray-500">${activity.date}</span>
+                            </div>
+                            <p class="text-sm text-gray-500">${activity.time}</p>
+                        </div>
+                    </div>
+                `).join('');
+            },
+            updateAttendanceChart(location) {
+                const ctx = document.getElementById('attendanceChart');
+                if (!ctx) return;
+
+                const existingChart = Chart.getChart(ctx);
+                if (existingChart) {
+                    existingChart.destroy();
+                }
+
+                new Chart(ctx, {
+                    type: 'line',
+                    data: {
+                        labels: Array.from({ length: 30 }, (_, i) => `Day ${i + 1}`),
+                        datasets: [{
+                            label: 'Check-in Time',
+                            data: generateRandomCheckInTimes(),
+                            borderColor: '#3b82f6',
+                            tension: 0.4,
+                            pointRadius: 0,
+                            borderWidth: 2
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        scales: {
+                            y: {
+                                beginAtZero: false,
+                                min: 8,
+                                max: 10,
+                                ticks: {
+                                    callback: value => `${value}:00`
+                                }
+                            },
+                            x: {
+                                display: false
+                            }
+                        },
+                        plugins: {
+                            legend: {
+                                display: false
+                            }
+                        }
+                    }
+                });
+            }
+        };
+
+        // Utility Functions
+        function getStatusStyle(status) {
+            switch (status.toLowerCase()) {
+                case 'on time':
+                    return {
+                        bg: 'bg-green-100',
+                        text: 'text-green-700',
+                        icon: 'check-circle'
+                    };
+                case 'late':
+                    return {
+                        bg: 'bg-yellow-100',
+                        text: 'text-yellow-700',
+                        icon: 'clock'
+                    };
+                case 'remote':
+                    return {
+                        bg: 'bg-blue-100',
+                        text: 'text-blue-700',
+                        icon: 'home'
+                    };
+                default:
+                    return {
+                        bg: 'bg-gray-100',
+                        text: 'text-gray-700',
+                        icon: 'circle'
+                    };
+            }
+        }
+
+        function getStatusColor(status) {
+            switch (status.toLowerCase()) {
+                case 'on time':
+                    return '#22c55e';
+                case 'late':
+                    return '#eab308';
+                case 'remote':
+                    return '#3b82f6';
+                default:
+                    return '#94a3b8';
+            }
+        }
+
+        function getActivityStatusColor(status) {
+            switch (status) {
+                case 'success':
+                    return 'bg-green-500';
+                case 'warning':
+                    return 'bg-yellow-500';
+                case 'info':
+                    return 'bg-blue-500';
+                default:
+                    return 'bg-gray-300';
+            }
+        }
+
+        function getInitials(name) {
+            return name.split(/[,\s]+/).map(part => part[0]).join('').toUpperCase();
+        }
+
+        function generateRandomCheckInTimes() {
+            return Array.from({ length: 30 }, () => 9 + (Math.random() * 0.5 - 0.25));
+        }
+
+        function formatTime(timestamp) {
+            if (!timestamp) return 'N/A';
+            return new Date(timestamp).toLocaleTimeString('en-US', {
+                hour: 'numeric',
+                minute: '2-digit',
+                hour12: true
+            });
+        }
+
+        function formatDate(timestamp) {
+            if (!timestamp) return 'N/A';
+            return new Date(timestamp).toLocaleDateString('en-US', {
+                month: 'short',
+                day: 'numeric'
+            });
+        }
+
+        function determineStatus(checkInTime, expectedTime) {
+            if (!checkInTime || !expectedTime) return 'Unknown';
+
+            const checkIn = new Date(checkInTime);
+            const expected = new Date(expectedTime);
+
+            // Get hours and minutes for both times
+            const checkInHours = checkIn.getHours();
+            const checkInMinutes = checkIn.getMinutes();
+            const expectedHours = expected.getHours();
+            const expectedMinutes = expected.getMinutes();
+
+            // Convert to total minutes for easier comparison
+            const checkInTotalMinutes = (checkInHours * 60) + checkInMinutes;
+            const expectedTotalMinutes = (expectedHours * 60) + expectedMinutes;
+
+            // Allow check-in until 15 minutes after expected time
+            if (checkInTotalMinutes <= (expectedTotalMinutes + 15)) {
+                return 'On Time';
+            }
+            return 'Late';
+        }
+
+        function transformActivityData(activities) {
+            return activities.map(activity => ({
+                action: activity.action_type,
+                time: formatTime(activity.timestamp),
+                date: formatActivityDate(activity.timestamp),
+                status: determineActivityStatus(activity.action_type)
+            }));
+        }
+
+        function formatActivityDate(timestamp) {
+            const date = new Date(timestamp);
+            const today = new Date();
+            const yesterday = new Date(today);
+            yesterday.setDate(yesterday.getDate() - 1);
+
+            if (date.toDateString() === today.toDateString()) return 'Today';
+            if (date.toDateString() === yesterday.toDateString()) return 'Yesterday';
+            return formatDate(timestamp);
+        }
+
+        function determineActivityStatus(actionType) {
+            switch (actionType.toLowerCase()) {
+                case 'check_in':
+                    return 'success';
+                case 'check_out':
+                    return 'neutral';
+                case 'late_arrival':
+                    return 'warning';
+                default:
+                    return 'info';
+            }
+        }
+
+        // UI State Management
+        function showLoadingState() {
+            document.getElementById('mapLoadingState').classList.remove('hidden');
+            document.querySelector('.map-container').classList.add('hidden');
+        }
+
+        function hideLoadingState() {
+            document.getElementById('mapLoadingState').classList.add('hidden');
+            document.querySelector('.map-container').classList.remove('hidden');
+        }
+
+        function showErrorState() {
+            document.getElementById('mapErrorState').classList.remove('hidden');
+            document.querySelector('.map-container').classList.add('hidden');
+        }
+
+        function hideErrorState() {
+            document.getElementById('mapErrorState').classList.add('hidden');
+        }
+
+        function showRefreshIndicator() {
+            document.getElementById('refreshIndicator').classList.remove('hidden');
+        }
+
+        function hideRefreshIndicator() {
+            document.getElementById('refreshIndicator').classList.add('hidden');
+        }
+
+        function showErrorNotification(message) {
+            const notification = document.createElement('div');
+            notification.className = 'fixed top-4 right-4 bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-lg shadow-lg z-50';
+            notification.innerHTML = `
+                <div class="flex items-center gap-2">
+                    <i data-lucide="alert-circle" class="w-5 h-5"></i>
+                    <span>${message}</span>
+                </div>
+            `;
+
+            document.body.appendChild(notification);
+            lucide.createIcons();
+
+            // Remove notification after 5 seconds
+            setTimeout(() => {
+                notification.remove();
+            }, 5000);
+        }
+
+        // Debounce utility
+        function debounce(func, wait) {
+            let timeout;
+            return function executedFunction(...args) {
+                const later = () => {
+                    clearTimeout(timeout);
+                    func(...args);
+                };
+                clearTimeout(timeout);
+                timeout = setTimeout(later, wait);
+            };
+        }
+
+        // Event handlers
+        function searchEmployees(term) {
+            displayLocations({ search: term });
+        }
+
+        function filterLocations(location) {
+            displayLocations({ location });
+        }
+
+        function filterByStatus(status) {
+            displayLocations({ status });
+        }
+
+        function refreshMap() {
+            if (map) {
+                map.invalidateSize();
+                displayLocations();
+            }
+        }
+
+        function retryFetch() {
+            hideErrorState();
+            initializeApp();
+        }
+
+        function showLocationModal(location) {
+            locationModal.show(location);
+        }
+
+        function closeLocationModal() {
+            locationModal.hide();
+        }
+
+        // Real-time updates
+        function initializeRealTimeUpdates() {
+            displayLocations();
+            setInterval(() => {
+                displayLocations();
+            }, 5 * 60 * 1000); // Refresh every 5 minutes
+        }
+
+        // Initialize on page load
+        document.addEventListener('DOMContentLoaded', () => {
+            initializeApp();
+        });
+    </script>
+</body>
+
+</html>

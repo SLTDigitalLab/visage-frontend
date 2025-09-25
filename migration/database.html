@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Connect to an external database by providing secure database credentials.">
+    <title>Database Connection Portal</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <link rel="stylesheet" href="styles.css">
+    <style>
+        /* Inline CSS for background and styling */
+       
+
+        #form-section {
+            background-color: white; /* White background for the form section */
+            padding: 20px; /* Padding around the form */
+            border-radius: 8px; /* Optional: Rounded corners */
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.1); /* Optional: Subtle shadow for depth */
+        }
+
+        .db-form {
+            background-color: white; /* White background for the form */
+            padding: 20px; /* Padding inside the form */
+            border-radius: 8px; /* Optional: Rounded corners */
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <!-- <div class="container">
+            <a href="#" class="logo"></a>
+            <ul class="nav-links">
+                <li><a href="#">HOME</a></li>
+            </ul>
+        </div> -->
+    </nav>
+
+    <header class="hero-section">
+        <div class="container">
+            
+            <h1>Connect to Your Database</h1>
+            <p>Secure and fast connection to external databases. Enter your credentials and test the connection with just a few clicks.</p>
+            <!-- <a href="#form-section">Get Started</a> -->
+        </div>
+    </header>
+
+    <section id="form-section" class="py-5 bg-light">
+        <div class="container">
+            <h2>Database Connection Details</h2>
+            <form id="dbForm" class="db-form" action="test_connection.php" method="POST">
+                <div class="form-group">
+                    <label for="dbType">Database Type</label>
+                    <select name="dbType" id="dbType" required>
+                        <option value="">Select a Database</option>
+                        <option value="mysql">MySQL</option>
+                        <option value="oracle">Oracle</option>
+                        <option value="mongodb">MongoDB</option>
+                    </select>
+                </div>
+
+                <!-- MySQL Fields -->
+                <div id="mysqlFields" class="db-fields" style="display: none;">
+                    <div class="form-group">
+                        <label for="dbHost">Host</label>
+                        <input type="text" id="dbHost" name="dbHost" placeholder="e.g., localhost" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="dbPort">Port</label>
+                        <input type="number" id="dbPort" name="dbPort" placeholder="e.g., 3306" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="dbUser">Username</label>
+                        <input type="text" id="dbUser" name="dbUser" placeholder="Database username" >
+                    </div>
+                    <div class="form-group">
+                        <label for="dbPassword">Password</label>
+                        <input type="password" id="dbPassword" name="dbPassword" placeholder="Database password" >
+                    </div>
+                    <div class="form-group">
+                        <label for="dbName">Database Name</label>
+                        <input type="text" id="dbName" name="dbName" placeholder="e.g., my_database" required>
+                    </div>
+                </div>
+
+                <!-- Oracle Fields -->
+                <div id="oracleFields" class="db-fields" style="display: none;">
+                    <div class="form-group">
+                        <label for="dbHostOracle">Host</label>
+                        <input type="text" id="dbHostOracle" name="dbHostOracle" placeholder="e.g., localhost" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="dbPortOracle">Port</label>
+                        <input type="number" id="dbPortOracle" name="dbPortOracle" placeholder="e.g., 1521" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="dbUserOracle">Username</label>
+                        <input type="text" id="dbUserOracle" name="dbUserOracle" placeholder="Database username" >
+                    </div>
+                    <div class="form-group">
+                        <label for="dbPasswordOracle">Password</label>
+                        <input type="password" id="dbPasswordOracle" name="dbPasswordOracle" placeholder="Database password" >
+                    </div>
+                    <div class="form-group">
+                        <label for="dbSid">Service Name or SID</label>
+                        <input type="text" id="dbSid" name="dbSid" placeholder="e.g., my_service" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="dbNameOracle">Database Name </label>
+                        <input type="text" id="dbNameOracle" name="dbNameOracle" placeholder="e.g., my_service" required>
+                    </div>
+                </div>
+
+                <!-- MongoDB Fields -->
+                <div id="mongodbFields" class="db-fields" style="display: none;">
+                    <div class="form-group">
+                        <label for="dbHostMongo">Host</label>
+                        <input type="text" id="dbHostMongo" name="dbHostMongo" placeholder="e.g., localhost" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="dbPortMongo">Port</label>
+                        <input type="number" id="dbPortMongo" name="dbPortMongo" placeholder="e.g., 27017" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="dbUserMongo">Username</label>
+                        <input type="text" id="dbUserMongo" name="dbUserMongo" placeholder="Database username" >
+                    </div>
+                    <div class="form-group">
+                        <label for="dbPasswordMongo">Password</label>
+                        <input type="password" id="dbPasswordMongo" name="dbPasswordMongo" placeholder="Database password" >
+                    </div>
+                    <div class="form-group">
+                        <label for="dbNameMongo">Database Name</label>
+                        <input type="text" id="dbNameMongo" name="dbNameMongo" placeholder="e.g., my_database" required>
+                    </div>
+                </div>
+
+                <div class="form-actions">
+                    <button type="button" class="btn btn-outline" id="testConnectionBtn">Test Connection</button>
+                    <button type="submit" class="btn btn-primary"id="submitBtn">Submit</button>
+                </div>
+            </form>
+        </div>
+    </section>
+
+    <footer class="footer">
+        <div class="container"> 
+            <p>&copy; 2024 DataConnect. All rights reserved. | <a href="#">Privacy Policy</a></p>
+        </div> 
+    </footer>
+
+    <script src="script.js"></script>
+</body>
+</html>

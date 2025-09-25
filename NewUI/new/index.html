@@ -1,0 +1,1426 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, shrink-to-fit=no">
+    <title>VISAGE | Client Dashboard</title>
+    <link rel="icon" type="image/x-icon" href="assets\favicon.png" />
+    <link href="../layouts/modern-light-menu/css/light/loader.css" rel="stylesheet" type="text/css" />
+    <link href="../layouts/modern-light-menu/css/dark/loader.css" rel="stylesheet" type="text/css" />
+    <script src="../layouts/modern-light-menu/loader.js"></script>
+
+    <!-- BEGIN GLOBAL MANDATORY STYLES -->
+    <link href="https://fonts.googleapis.com/css?family=Nunito:400,600,700" rel="stylesheet">
+    <link href="../src/bootstrap/css/bootstrap.min.css" rel="stylesheet" type="text/css" />
+    <link href="../layouts/modern-light-menu/css/light/plugins.css" rel="stylesheet" type="text/css" />
+    <link href="../layouts/modern-light-menu/css/dark/plugins.css" rel="stylesheet" type="text/css" />
+    <!-- END GLOBAL MANDATORY STYLES -->
+
+    <!-- BEGIN PAGE LEVEL PLUGINS/CUSTOM STYLES -->
+    <link href="../src/plugins/src/apex/apexcharts.css" rel="stylesheet" type="text/css">
+    <link href="../src/assets/css/light/dashboard/dash_1.css" rel="stylesheet" type="text/css" />
+    <link href="../src/assets/css/dark/dashboard/dash_1.css" rel="stylesheet" type="text/css" />
+    <link href="https://cdn.jsdelivr.net/npm/gridjs/dist/theme/mermaid.min.css" rel="stylesheet" />
+    <!-- END PAGE LEVEL PLUGINS/CUSTOM STYLES -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.23/jspdf.plugin.autotable.min.js"></script>
+    <script src="js/data_load_index.js"></script>
+
+    <script src="js/login_val.js"></script>
+
+    <script>
+        getLoginDataAndValidate();
+    </script>
+    <style>
+        /* Add this to the existing styles */
+        .filter-controls {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        input[type="date"],
+        select {
+            padding: 5px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            font-size: 14px;
+            background-color: transparent;
+            color: darkgrey;
+        }
+
+        #filter-button,
+        #reset-button,
+        #pdf-button,
+        #csv-button,
+        #send {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 5px;
+            color: white;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        #filter-button {
+            background-color: #007bff;
+        }
+
+        #reset-button {
+            background-color: #dc3545;
+        }
+
+        #pdf-button {
+            background-color: #ffc107;
+        }
+
+        #csv-button {
+            background-color: #ffc107;
+        }
+
+        button:hover {
+            opacity: 0.8;
+        }
+
+        /* Pagination styles */
+        .gridjs-pagination {
+            margin-top: 20px;
+            color: darkgrey;
+
+        }
+
+        .gridjs-pages {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .gridjs-pages button,
+        .gridjs-pages div {
+            padding: 5px 10px;
+            border: 1px solid #ccc;
+            background-color: #fff;
+            cursor: pointer;
+            margin: 0 2px;
+            border-radius: 5px;
+            font-size: 14px;
+            color: darkgrey;
+        }
+
+        .gridjs-pages button:hover,
+        .gridjs-pages div:hover {
+            background-color: #f0f0f0;
+        }
+
+        .gridjs-pages .gridjs-currentPage {
+            background-color: #007bff;
+            color: #fff;
+            border-color: #007bff;
+        }
+
+        .gridjs-pages .gridjs-currentPage:hover {
+            background-color: #0056b3;
+        }
+
+        .gridjs-pages .gridjs-spread {
+            cursor: default;
+            background-color: transparent;
+            border: none;
+        }
+
+        .gridjs-pages .gridjs-next,
+        .gridjs-pages .gridjs-prev {
+            background-color: #f8f9fa;
+            color: #6c757d;
+            border-color: #6c757d;
+        }
+
+        .gridjs-pages .gridjs-next:hover,
+        .gridjs-pages .gridjs-prev:hover {
+            background-color: #e9ecef;
+        }
+
+        .gridjs-pages .gridjs-total-pages {
+            margin-left: 10px;
+            font-size: 14px;
+            color: #6c757d;
+        }
+
+
+        input.gridjs-input {
+            background-color: transparent;
+            color: darkgrey;
+        }
+
+        #email {
+            background-color: transparent;
+            color: darkgrey;
+            border: 1px solid #d2d6dc;
+            border-radius: 5px;
+            font-size: 14px;
+            line-height: 1.45;
+            outline: none;
+            padding: 7px 10px;
+        }
+
+        th.gridjs-th {
+            background-color: transparent;
+            color: darkgrey;
+            text-align: center;
+        }
+
+        table.gridjs-table {
+            border: 1px solid #e5e7eb;
+        }
+
+        .gridjs-container {
+            color: darkgrey;
+        }
+
+        .gridjs-tbody,
+        td.gridjs-td {
+            background-color: transparent;
+            text-align: center;
+
+        }
+
+        .gridjs-footer {
+            background-color: transparent;
+        }
+
+        button.gridjs-sort {
+            background-color: darkgrey;
+        }
+
+        .gridjs-pagination .gridjs-pages button:disabled,
+        .gridjs-pagination .gridjs-pages button:hover:disabled,
+        .gridjs-pagination .gridjs-pages button[disabled],
+        .gridjs-pagination .gridjs-pages button.gridjs-spread {
+            background-color: transparent;
+            color: darkgrey;
+        }
+
+        .gridjs-pagination .gridjs-pages button.gridjs-currentPage,
+        .gridjs-pagination .gridjs-pages button {
+            background-color: transparent;
+        }
+
+
+        #send {
+            background-color: rgb(0, 227, 150);
+        }
+    </style>
+</head>
+
+<body class="layout-boxed">
+    <!-- BEGIN LOADER -->
+    <div id="load_screen">
+        <div class="loader">
+            <div class="loader-content">
+                <div class="spinner-grow align-self-center"></div>
+            </div>
+        </div>
+    </div>
+    <!--  END LOADER -->
+
+    <!--  BEGIN NAVBAR  -->
+    <div class="header-container container-xxl">
+        <header class="header navbar navbar-expand-sm expand-header">
+
+            <a href="javascript:void(0);" class="sidebarCollapse">
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
+                    stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                    class="feather feather-menu">
+                    <line x1="3" y1="12" x2="21" y2="12"></line>
+                    <line x1="3" y1="6" x2="21" y2="6"></line>
+                    <line x1="3" y1="18" x2="21" y2="18"></line>
+                </svg>
+            </a>
+            <div style="width: 20%;">
+                <h5 id="face_spoof_head">Face Spoof : </h5>
+            </div>
+            <div style="width: 40%;">
+                <h5 id="payment_head">Payment date : </h5>
+            </div>
+            <ul class="navbar-item flex-row ms-lg-auto ms-0">
+                <li class="nav-item theme-toggle-item">
+                    <a href="javascript:void(0);" class="nav-link theme-toggle">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
+                            stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                            class="feather feather-moon dark-mode">
+                            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+                        </svg>
+                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
+                            stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                            class="feather feather-sun light-mode">
+                            <circle cx="12" cy="12" r="5"></circle>
+                            <line x1="12" y1="1" x2="12" y2="3"></line>
+                            <line x1="12" y1="21" x2="12" y2="23"></line>
+                            <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+                            <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+                            <line x1="1" y1="12" x2="3" y2="12"></line>
+                            <line x1="21" y1="12" x2="23" y2="12"></line>
+                            <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+                            <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+                        </svg>
+                    </a>
+                </li>
+
+                <li class="nav-item dropdown user-profile-dropdown  order-lg-0 order-1">
+                    <a href="javascript:void(0);" class="nav-link dropdown-toggle user" id="userProfileDropdown"
+                        data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                        <div class="avatar-container">
+                            <div class="avatar avatar-sm avatar-indicators avatar-online">
+                                <img alt="avatar" src="assets\client_logo\slt.jpg" class="rounded-circle">
+                            </div>
+                        </div>
+                    </a>
+
+                    <div class="dropdown-menu position-absolute" aria-labelledby="userProfileDropdown">
+                        <div class="user-profile-section">
+                            <div class="media mx-auto">
+                                <div class="emoji me-2">
+                                    &#x1F44B;
+                                </div>
+                                <div class="media-body">
+                                    <h5>Embryo</h5>
+                                    <p>Admin</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="dropdown-item">
+                            <button onclick="logout()">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24"
+                                    fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                                    stroke-linejoin="round" class="feather feather-log-out">
+                                    <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
+                                    <polyline points="16 17 21 12 16 7"></polyline>
+                                    <line x1="21" y1="12" x2="9" y2="12"></line>
+                                </svg> <span>Log Out</span>
+                            </button>
+                        </div>
+                    </div>
+
+                </li>
+            </ul>
+        </header>
+    </div>
+    <!--  END NAVBAR  -->
+
+    <!--  BEGIN MAIN CONTAINER  -->
+    <div class="main-container" id="container">
+
+        <div class="overlay"></div>
+        <div class="search-overlay"></div>
+
+        <!--  BEGIN SIDEBAR  -->
+        <div class="sidebar-wrapper sidebar-theme">
+
+            <nav id="sidebar">
+
+                <div class="navbar-nav theme-brand flex-row  text-center">
+                    <div class="nav-logo">
+                        <div class="nav-item theme-logo">
+                            <a href="index.html">
+                                <img src="assets/logo.png" class="navbar-logo" alt="logo">
+                            </a>
+                        </div>
+                        <div class="nav-item theme-text">
+                            <a href="index.html" class="nav-link">VISAGE</a>
+                        </div>
+                    </div>
+                    <div class="nav-item sidebar-toggle">
+                        <div class="btn-toggle sidebarCollapse">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24"
+                                fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                                stroke-linejoin="round" class="feather feather-chevrons-left">
+                                <polyline points="11 17 6 12 11 7"></polyline>
+                                <polyline points="18 17 13 12 18 7"></polyline>
+                            </svg>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="profile-info">
+                    <div class="user-info">
+                        <div class="profile-img">
+                            <img src="assets\client_logo\slt.jpg" alt="avatar">
+                        </div>
+                        <div class="profile-content">
+                            <h6 class="">Embryo</h6>
+                            <p class="">Admin</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="shadow-bottom"></div>
+                <ul class="list-unstyled menu-categories" id="accordionExample">
+                    <li class="menu active">
+                        <a href="#dashboard" data-bs-toggle="collapse" aria-expanded="true" class="dropdown-toggle">
+                            <div class="">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24"
+                                    fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                                    stroke-linejoin="round" class="feather feather-pie-chart">
+                                    <path d="M21.21 15.89A10 10 0 1 1 8 2.83" />
+                                    <path d="M22 12A10 10 0 0 0 12 2v10z" />
+                                </svg>
+                                <span>Analysis</span>
+                            </div>
+                            <div>
+                                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24"
+                                    fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                                    stroke-linejoin="round" class="feather feather-chevron-right">
+                                    <polyline points="9 18 15 12 9 6"></polyline>
+                                </svg>
+                            </div>
+                        </a>
+                        <ul class="collapse submenu list-unstyled show" id="dashboard"
+                            data-bs-parent="#accordionExample">
+                            <li class="active">
+                                <a href="index.html"> Overall </a>
+                            </li>
+                            <li>
+                                <a href="advanced.html"> Advanced </a>
+                            </li>
+                        </ul>
+                    </li>
+
+                    <li class="menu">
+                        <a href="#employee" data-bs-toggle="collapse" aria-expanded="true" class="dropdown-toggle">
+                            <div class="">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24"
+                                    fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                                    stroke-linejoin="round" class="feather feather-users">
+                                    <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
+                                    <circle cx="9" cy="7" r="4" />
+                                    <path d="M23 21v-2a4 4 0 0 0-3-3.87" />
+                                    <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+                                </svg>
+                                <span>Manage Employees</span>
+                            </div>
+                            <div>
+                                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24"
+                                    fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                                    stroke-linejoin="round" class="feather feather-chevron-right">
+                                    <polyline points="9 18 15 12 9 6"></polyline>
+                                </svg>
+                            </div>
+                        </a>
+                        <ul class="collapse submenu list-unstyled show" id="employee"
+                            data-bs-parent="#accordionExample">
+                            <li class="">
+                                <a href="employees.html">Employees </a>
+                            </li>
+                            <li>
+                                <a href="register.html">Add New Employee </a>
+                            </li>
+                        </ul>
+                    </li>
+
+                    <li class="menu">
+                        <a href="#account" data-bs-toggle="collapse" aria-expanded="true" class="dropdown-toggle">
+                            <div class="">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24"
+                                    fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                                    stroke-linejoin="round" class="feather feather-package">
+                                    <line x1="16.5" y1="9.4" x2="7.5" y2="4.21" />
+                                    <path
+                                        d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z" />
+                                    <polyline points="3.27 6.96 12 12.01 20.73 6.96" />
+                                    <line x1="12" y1="22.08" x2="12" y2="12" />
+                                </svg>
+                                <span>Manage Account</span>
+                            </div>
+                            <div>
+                                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24"
+                                    fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                                    stroke-linejoin="round" class="feather feather-chevron-right">
+                                    <polyline points="9 18 15 12 9 6"></polyline>
+                                </svg>
+                            </div>
+                        </a>
+                        <ul class="collapse submenu list-unstyled show" id="account" data-bs-parent="#accordionExample">
+                            <li class="">
+                                <a href="config.html">Configurations </a>
+                            </li>
+                            <li>
+                                <a href="api_key.html">Manage API Keys </a>
+                            </li>
+                            <li>
+                                <a href="server.html">Server Logs</a>
+                            </li>
+
+                            <li>
+                                <a href="migr.html">Database MGR</a>
+                            </li>
+                        </ul>
+                    </li>
+
+                    <li class="menu">
+                        <a href="#Locations" data-bs-toggle="collapse" aria-expanded="true" class="dropdown-toggle">
+                            <div class="">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24"
+                                    fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                                    stroke-linejoin="round" class="feather feather-map-pin">
+                                    <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z" />
+                                    <circle cx="12" cy="10" r="3" />
+                                </svg>
+                                <span>Manage Locations</span>
+                            </div>
+                            <div>
+                                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24"
+                                    fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                                    stroke-linejoin="round" class="feather feather-chevron-right">
+                                    <polyline points="9 18 15 12 9 6"></polyline>
+                                </svg>
+                            </div>
+                        </a>
+                        <ul class="collapse submenu list-unstyled show" id="Locations"
+                            data-bs-parent="#accordionExample">
+                            <li class="">
+                                <a href="location.html">Locations </a>
+                            </li>
+                            <li class="">
+                                <a href="group.html">Groups </a>
+                            </li>
+                        </ul>
+                    </li>
+
+
+                    <li class="menu">
+                        <a href="#support" data-bs-toggle="collapse" aria-expanded="true" class="dropdown-toggle">
+                            <div class="">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24"
+                                    fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                                    stroke-linejoin="round" class="feather feather-book">
+                                    <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" />
+                                    <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" />
+                                </svg>
+                                <span>Support</span>
+                            </div>
+                            <div>
+                                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24"
+                                    fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                                    stroke-linejoin="round" class="feather feather-chevron-right">
+                                    <polyline points="9 18 15 12 9 6"></polyline>
+                                </svg>
+                            </div>
+                        </a>
+                        <ul class="collapse submenu list-unstyled show" id="support" data-bs-parent="#accordionExample">
+                            <li class="">
+                                <a href="doc.html">Documentation</a>
+                            </li>
+                            <li>
+                                <a href="user_manual.html">User Manual</a>
+                            </li>
+                            <li>
+                                <a href="contact.html">Contact Us </a>
+                            </li>
+                        </ul>
+                    </li>
+                </ul>
+
+            </nav>
+
+        </div>
+        <!--  END SIDEBAR  -->
+
+        <!--  BEGIN CONTENT AREA  -->
+        <div id="content" class="main-content">
+            <div class="layout-px-spacing">
+
+                <div class="middle-content container-xxl p-0">
+
+
+                    <div class="row layout-top-spacing">
+                        <div id="chartColumn" class="col-xl-12 layout-spacing">
+                            <div class="statbox widget box box-shadow">
+                                <div class="widget-header">
+                                    <div class="row">
+                                        <div class="col-xl-12 col-md-12 col-sm-12 col-12" style="text-align: center;">
+                                            <h4>
+                                                <a href="" id="sec_link" target="_blank">Click here </a>to access the
+                                                attendance marking page.
+
+                                                <a href="" id="sec_link_reg" target="_blank">Click here </a>to access
+                                                the
+                                                public Registration page.
+                                            </h4>
+
+
+                                            <button onclick="copyLink()"
+                                                style="margin-top: 10px; padding: 10px 20px; font-size: 16px; background-color: #4CAF50; color: white; border: none; border-radius: 5px; cursor: pointer;">Copy
+                                                Attendance URL
+                                            </button>
+                                            <button onclick="copyLink_reg()"
+                                                style="margin-top: 10px; padding: 10px 20px; font-size: 16px; background-color: #4CAF50; color: white; border: none; border-radius: 5px; cursor: pointer;">Copy
+                                                Register URL
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-xl-4 col-lg-6 col-md-6 col-sm-12 col-12 layout-spacing">
+                            <div class="widget widget-card-four">
+                                <div class="widget-content">
+                                    <div class="w-header">
+                                        <div class="w-info">
+                                            <h6 class="value">Total Employees / Maximum Count</h6>
+                                        </div>
+                                    </div>
+
+                                    <div class="w-content">
+
+                                        <div class="w-info">
+                                            <p id="emp_count" class="value">...</p>
+
+                                        </div>
+
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-xl-4 col-lg-6 col-md-6 col-sm-12 col-12 layout-spacing">
+                            <div class="widget widget-card-four">
+                                <div class="widget-content">
+                                    <div class="w-header">
+                                        <div class="w-info">
+                                            <h6 class="value">Enter / Exit Today</h6>
+                                        </div>
+                                    </div>
+
+                                    <div class="w-content">
+
+                                        <div class="w-info">
+                                            <p id="total_entered" class="value">... </p>
+                                        </div>
+
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-xl-4 col-lg-6 col-md-6 col-sm-12 col-12 layout-spacing">
+                            <div class="widget widget-card-five">
+                                <div class="widget-content">
+                                    <div class="account-box">
+
+                                        <div class="info-box">
+                                            <div class="icon">
+                                                <span>
+                                                    <img src="../src/assets/img/work_hour.png" alt="Work_Hour">
+                                                </span>
+                                            </div>
+
+                                            <div class="balance-info">
+                                                <h6 id="work_hour_count">...</h6>
+                                                <h5>Working Hours</h5>
+                                                <p>This Week</p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-xl-9 col-lg-12 col-md-12 col-sm-12 col-12 layout-spacing">
+                            <div class="widget widget-chart-three">
+                                <div class="widget-heading">
+                                    <div class="">
+                                        <h5 class="">Late Arrival VS Early Departure by Days</h5>
+                                    </div>
+                                </div>
+
+                                <div class="widget-content">
+                                    <div id="late_arr"></div> <!-- Dash_1.js -->
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-xl-3 col-lg-6 col-md-6 col-sm-12 col-12 layout-spacing">
+                            <div class="widget widget-activity-five">
+
+                                <div class="widget-heading">
+                                    <h5 class="">Last 5 Activity Log</h5>
+                                </div>
+
+                                <div class="widget-content">
+
+                                    <div class="w-shadow-top"></div>
+
+                                    <div class="mt-container mx-auto">
+                                        <div class="timeline-line" id="timeline_last5">
+
+                                        </div>
+                                    </div>
+
+                                    <div class="w-shadow-bottom"></div>
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+                    <div id="chartColumn" class="col-xl-12 layout-spacing">
+                        <div class="statbox widget box box-shadow">
+                            <div class="widget-header">
+                                <div class="row">
+                                    <div class="col-xl-12 col-md-12 col-sm-12 col-12">
+                                        <h4>Average Working Hours by Week Day</h4>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="widget-content widget-content-area">
+                                <div id="work_hour_daily" class="work_hour_daily"></div>
+                            </div>
+                        </div>
+                    </div>
+
+
+                    <div id="chartColumn" class="col-xl-12 layout-spacing">
+                        <div class="statbox widget box box-shadow">
+                            <div class="widget-header">
+                                <div class="row">
+                                    <div class="col-xl-12 col-md-12 col-sm-12 col-12">
+                                        <h4>Last Activities Log</h4>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="widget-content widget-content-area">
+                                <div class="filter-controls">
+                                    <input type="date" id="startDate" placeholder="Start Date">
+                                    <input type="date" id="endDate" placeholder="End Date">
+                                    <select id="status">
+                                        <option value="All">Enter or Exit</option>
+                                        <option value="Enter">Enter</option>
+                                        <option value="Exit">Exit</option>
+                                    </select>
+                                    <div id="location-dropdown-container">
+                                        <!-- Location dropdown will be populated here -->
+                                        <select id="role">
+                                            <option value="All">Loading locations...</option>
+                                        </select>
+                                    </div>
+                                    <button id="filter-button" onclick="filterData()">Filter</button>
+                                    <button id="reset-button" onclick="resetData()">Reset</button>
+                                    <button id="pdf-button" onclick="downloadPDF()">Download PDF</button>
+                                    <button id="csv-button" onclick="downloadCSV()">Download CSV</button>
+                                    <form id="emailForm">
+
+                                        <input type="email" id="email" name="email"
+                                            placeholder="Enter recipient's email..." required />
+                                        <button type="submit" id="send">Send PDF</button>
+                                    </form>
+
+                                </div>
+
+                                <div id="activity_log" class="work_hour_daily"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+
+            </div>
+            <!--  BEGIN FOOTER  -->
+            <div class="footer-wrapper">
+                <div class="footer-section f-section-1">
+                    <p class="">Copyright © <span class="dynamic-year">2024</span> <a target="_blank"
+                            href="https://www.sltdigitallab.lk/">The Embryo</a>, All rights reserved.</p>
+                </div>
+                <div class="footer-section f-section-2">
+                    <p class="">Coded with <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24"
+                            viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                            stroke-linecap="round" stroke-linejoin="round" class="feather feather-heart">
+                            <path
+                                d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z">
+                            </path>
+                        </svg></p>
+                </div>
+            </div>
+            <!--  END FOOTER  -->
+        </div>
+        <!--  END CONTENT AREA  -->
+
+    </div>
+    <!-- END MAIN CONTAINER -->
+
+    <!-- BEGIN GLOBAL MANDATORY SCRIPTS -->
+    <script src="../src/bootstrap/js/bootstrap.bundle.min.js"></script>
+    <script src="../src/plugins/src/perfect-scrollbar/perfect-scrollbar.min.js"></script>
+    <script src="../src/plugins/src/mousetrap/mousetrap.min.js"></script>
+    <script src="../src/plugins/src/waves/waves.min.js"></script>
+    <script src="../layouts/modern-light-menu/app.js"></script>
+    <!-- END GLOBAL MANDATORY SCRIPTS -->
+
+    <!-- BEGIN PAGE LEVEL PLUGINS/CUSTOM SCRIPTS -->
+    <script src="../src/plugins/src/apex/apexcharts.min.js"></script>
+    <script src="../src/assets/js/dashboard/dash_1.js"></script>
+    <!-- BEGIN PAGE LEVEL PLUGINS/CUSTOM SCRIPTS -->
+    <script src="https://cdn.jsdelivr.net/npm/gridjs/dist/gridjs.umd.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script>
+        // Function to fetch locations from API and populate dropdown
+        async function fetchLocations() {
+            const username = localStorage.getItem('username');
+            const apiKey = localStorage.getItem('apiKey');
+            const dropdownContainer = document.getElementById('role').parentElement;
+            
+            try {
+                // Check credentials
+                if (!username || !apiKey) {
+                    throw new Error('Username or API key not found');
+                }
+                
+                // Create loading state in existing dropdown
+                const oldSelect = document.getElementById('role');
+                oldSelect.innerHTML = '<option value="All">Loading locations...</option>';
+                
+                // Make API request
+                const response = await fetch('https://ientrada.raccoon-ai.io/api/locations', {
+                    method: 'POST',
+                    headers: {
+                        'API': apiKey,
+                        'user': username,
+                        'fun': 'get'
+                    },
+                    mode: 'cors'
+                });
+                
+                if (!response.ok) {
+                    throw new Error(`API request failed with status: ${response.status}`);
+                }
+                
+                const data = await response.json();
+                
+                // Create new select element
+                const selectElement = document.createElement('select');
+                selectElement.id = 'role'; // Keep the same ID as in original code
+                
+                // Add default option
+                const defaultOption = document.createElement('option');
+                defaultOption.value = 'All';
+                defaultOption.textContent = 'Select Location';
+                selectElement.appendChild(defaultOption);
+                
+                // Add location options from API response
+                if (data && data.data && Array.isArray(data.data)) {
+                    data.data.forEach(location => {
+                        const option = document.createElement('option');
+                        option.value = location[0]; // Location name
+                        option.textContent = location[0];
+                        option.setAttribute('data-longitude', location[1]);
+                        option.setAttribute('data-latitude', location[2]);
+                        selectElement.appendChild(option);
+                    });
+                } else {
+                    throw new Error('Invalid data format received from API');
+                }
+                
+                // Replace old dropdown with new one
+                oldSelect.parentNode.replaceChild(selectElement, oldSelect);
+                
+            } catch (error) {
+                console.error('Error fetching locations:', error);
+                
+                // Update dropdown to show error
+                const oldSelect = document.getElementById('role');
+                oldSelect.innerHTML = '<option value="All">Error loading locations</option>';
+            }
+        }
+
+        // Call this function when the page loads
+        document.addEventListener('DOMContentLoaded', function() {
+            fetchLocations();
+        });
+    </script>
+
+    <script>
+        function set_link() {
+            let user = localStorage.getItem('username');
+            let link_a = document.getElementById("sec_link");
+            let link = "https://visage.sltdigitallab.lk/NewUI/sec_new/" + user;
+            link_a.href = link;
+
+            let link_a_reg = document.getElementById("sec_link_reg");
+            let link_reg = "https://visage.sltdigitallab.lk/NewUI/sec_new/" + user + "/register-public.html";
+            link_a_reg.href = link_reg;
+        }
+        set_link();
+        function copyLink() {
+            var copyText = document.getElementById("sec_link").href;
+            navigator.clipboard.writeText(copyText).then(function () {
+                Swal.fire({
+                    icon: "success",
+                    title: "Success.",
+                    text: "Link copied to clipboard!",
+                });
+            }, function () {
+                Swal.fire({
+                    icon: "error",
+                    title: "Oops...",
+                    text: "Link copy failed.",
+                });
+            });
+        }
+
+        function copyLink_reg() {
+            var copyText = document.getElementById("sec_link_reg").href;
+            navigator.clipboard.writeText(copyText).then(function () {
+                Swal.fire({
+                    icon: "success",
+                    title: "Success.",
+                    text: "Link copied to clipboard!",
+                });
+            }, function () {
+                Swal.fire({
+                    icon: "error",
+                    title: "Oops...",
+                    text: "Link copy failed.",
+                });
+            });
+        }
+
+        async function generate_copy_token() {
+            let user = localStorage.getItem('username');
+            let apiKey = localStorage.getItem('apiKey');
+            try {
+                const response = await fetch('https://visage.sltdigitallab.lk/api/public_register', {
+                    method: 'POST',
+                    headers: {
+                        'api': apiKey.toString(),
+                        'user': user.toString(),
+                        'function': 'generate'
+                    },
+                    mode: 'cors'
+                });
+                const data = await response.json();
+                console.log(data);
+
+                if (data.process == 'success') {
+                    navigator.clipboard.writeText(data.token).then(function () {
+                        Swal.fire({
+                            icon: "success",
+                            title: "Success.",
+                            text: "Link copied to clipboard!",
+                        });
+                    }, function () {
+                        Swal.fire({
+                            icon: "error",
+                            title: "Oops...",
+                            text: "Link copy failed.",
+                        });
+                    });
+                }
+                else {
+                    Swal.fire({
+                        icon: "error",
+                        title: "Oops...",
+                        text: "Link copy failed.",
+                    });
+                }
+
+            } catch (error) {
+                console.error('Error:', error);
+            }
+        }
+    </script>
+
+    <script>
+        var data_load;
+        var grid;
+        var outputArray;
+
+        function handleData(data) {
+            console.log(data);
+            var options = {
+                series: [{
+                    name: 'Late Arrival',
+                    data: data.late_arrival
+                }, {
+                    name: 'Early Departure',
+                    data: data.early_departure_counts
+                }],
+                chart: {
+                    type: 'bar',
+                    height: 350
+                },
+                plotOptions: {
+                    bar: {
+                        horizontal: false,
+                        columnWidth: '55%',
+                        endingShape: 'rounded'
+                    },
+                },
+                dataLabels: {
+                    enabled: false
+                },
+                stroke: {
+                    show: true,
+                    width: 2,
+                    colors: ['transparent']
+                },
+                xaxis: {
+                    categories: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'],
+                },
+                yaxis: {
+
+                },
+                fill: {
+                    opacity: 1
+                },
+                tooltip: {
+                    y: {
+                        formatter: function (val) {
+                            return val + " Employees."
+                        }
+                    }
+                }
+            };
+
+            var chart = new ApexCharts(document.querySelector("#late_arr"), options);
+            chart.render();
+
+            const data_work_hour = data.average_working_hour_by_weekday;
+
+            const days = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+
+            const result = days.map(day => data_work_hour[day]);
+
+            var sCol = {
+                chart: {
+                    height: 350,
+                    type: 'bar',
+                    toolbar: {
+                        show: false,
+                    }
+                },
+                plotOptions: {
+                    bar: {
+                        horizontal: false,
+                        columnWidth: '55%',
+                        endingShape: 'rounded'
+                    },
+                },
+                dataLabels: {
+                    enabled: false
+                },
+                stroke: {
+                    show: true,
+                    width: 2,
+                    colors: ['transparent']
+                },
+                series: [{
+                    name: 'Working Hours ',
+                    data: result
+                }],
+                xaxis: {
+                    categories: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'],
+                },
+                fill: {
+                    opacity: 1
+
+                },
+                tooltip: {
+                    y: {
+                        formatter: function (val) {
+                            return val + " Hours"
+                        }
+                    }
+                }
+            }
+
+            var chart2 = new ApexCharts(
+                document.querySelector("#work_hour_daily"),
+                sCol
+            );
+
+            chart2.render();
+
+            const total_empl = document.getElementById('emp_count');
+            const total_entered = document.getElementById('total_entered');
+            const work_hour_count = document.getElementById('work_hour_count');
+
+            total_empl.textContent = data.employee_count + " / " + data.max_emp_count;
+            total_entered.textContent = data.total_entered_today;
+            work_hour_count.textContent = data.total_work_hour_in_week;
+
+            function renderTimeline(data) {
+                const timeline = data.map(item => `
+                <div class="item-timeline timeline-new">
+                    <div class="t-dot">
+                    <div class="t-primary">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-check">
+                        <polyline points="20 6 9 17 4 12"></polyline>
+                        </svg>
+                    </div>
+                    </div>
+                    <div class="t-content">
+                    <div class="t-uppercontent">
+                        <h5>${item.name} ${item.fun}</h5>
+                    </div>
+                    <p>${item.time}</p>
+                    <p>Access - ${item.location}</p>
+                    </div>
+                </div>
+                `);
+
+                const timelineContainer = document.getElementById('timeline_last5');
+                timelineContainer.innerHTML = timeline.join('');
+            }
+
+            renderTimeline(data.last_5_activities);
+
+            const table_data = data.last_activities
+            const table_data_str = table_data.map((item) => [
+                item.name,
+                item.EnterorExit,
+                item.time,
+                item.location,
+                item.group,
+            ]);
+
+            outputArray = table_data_str.map(obj => Object.values(obj));
+            console.log(outputArray);
+
+            grid = new gridjs.Grid({
+                columns: ['Name', 'Enter or Exit', 'Time', 'Location', 'Group'],
+                data: outputArray,
+                pagination: true,
+                sort: true,
+                search: true
+            }).render(document.getElementById('activity_log'));
+        }
+
+        function filterData() {
+            const startDate = document.getElementById('startDate').value;
+            const endDate = document.getElementById('endDate').value;
+            const status = document.getElementById('status').value;
+            const role = document.getElementById('role').value;
+
+            const filteredData = outputArray.filter(item => {
+                const itemDate = new Date(item[2]); // Assuming the date is the third item
+                const itemStatus = item[1];
+                const itemRole = item[3];
+
+                const dateMatch = (!startDate || !endDate) || (itemDate >= new Date(startDate) && itemDate <= new Date(endDate));
+                const statusMatch = status === 'All' || itemStatus === status;
+                const roleMatch = role === 'All' || itemRole.toLowerCase() === role.toLowerCase();
+
+                return dateMatch && statusMatch && roleMatch;
+            });
+
+            grid.updateConfig({
+                data: filteredData
+            }).forceRender();
+        }
+
+        function resetData() {
+            document.getElementById('startDate').value = '';
+            document.getElementById('endDate').value = '';
+            document.getElementById('status').value = 'All';
+            document.getElementById('role').value = 'All';
+
+            grid.updateConfig({
+                data: outputArray
+            }).forceRender();
+        }
+
+
+
+
+
+        function downloadPDF() {
+            const { jsPDF } = window.jspdf;
+            const doc = new jsPDF();
+
+            // Define headers, including "No" as the first column
+            const headers = [['No', 'Name', 'Enter or Exit', 'Time', 'Location']];
+
+            // Add "No" column data by mapping data with index numbers
+            const data = grid.config.data.map((row, index) => [index + 1, ...row]);
+
+            const currentDate = new Date();
+            const generatedOn = `Generated on: ${currentDate.toLocaleDateString()} ${currentDate.toLocaleTimeString()}`;
+
+            // Set the base64 image strings or URLs for the logos
+            const leftLogoUrl = 'https://encrypted-tbn2.gstatic.com/images?q=tbn:ANd9GcSbaxxGzOSbF-3cQN7cNt0J9S3EPRkcAxh8OHHH9FSrvwF4Xckz';  // Replace with your left logo URL or base64 string
+            const rightLogoUrl = 'https://visage.sltdigitallab.lk/NewUI/new/assets/logo.png'; // Replace with your right logo URL or base64 string
+
+            // Add autoTable with header and footer callback
+            doc.autoTable({
+                head: headers,
+                body: data,
+                didDrawPage: (data) => {
+                    const pageNumber = doc.internal.getCurrentPageInfo().pageNumber;
+                    const pageWidth = doc.internal.pageSize.width;
+
+                    // Add header only on the first page
+                    if (pageNumber === 1) {
+                        doc.setFontSize(18);
+                        doc.setTextColor(40);
+                        doc.text("Attendance Records", pageWidth / 2, 8, { align: 'center' });
+
+                        // "Generated on" date and time
+                        doc.setFontSize(8);
+                        doc.setTextColor(100);
+                        doc.text(generatedOn, pageWidth / 2, 12, { align: 'center' });
+                    }
+
+                    // Footer with logos and centered page number
+                    const pageNumberText = `Page ${pageNumber} `;
+
+                    // Add the left logo to the footer (left side)
+                    const logoWidth = 20; // Adjust width as needed
+                    const logoHeight = 10; // Adjust height as needed
+                    const leftLogoX = 10; // Position on X-axis for the left logo
+                    const logoY = doc.internal.pageSize.height - 15; // Position above bottom margin
+                    doc.addImage(leftLogoUrl, 'PNG', leftLogoX, logoY, logoWidth, logoHeight);
+
+                    // Add the right logo to the footer (right side)
+                    const rightLogoX = pageWidth - logoWidth - 10; // Position on X-axis for the right logo
+                    doc.addImage(rightLogoUrl, 'PNG', rightLogoX, logoY, logoWidth, logoHeight);
+
+                    // Center the page number text between the logos
+                    doc.setFontSize(10);
+                    doc.text(
+                        pageNumberText,
+                        pageWidth / 2,
+                        doc.internal.pageSize.height - 10,
+                        { align: 'center' }
+                    );
+                },
+            });
+
+            // Save the PDF file
+            doc.save('Last_Activities_Log.pdf');
+
+        }
+
+        function downloadCSV() {
+            // Get the headers and data
+            const headers = ['No', 'Name', 'Enter or Exit', 'Time', 'Location'];
+
+            // Map the data with index numbers (similar to PDF version)
+            const data = grid.config.data.map((row, index) => [index + 1, ...row]);
+
+            // Create CSV content
+            let csvContent = headers.join(',') + '\n';  // Add headers
+
+            // Add data rows
+            data.forEach(row => {
+                // Properly escape and format each cell
+                const formattedRow = row.map(cell => {
+                    // If cell contains commas, quotes, or newlines, wrap it in quotes
+                    if (cell && (cell.toString().includes(',') || cell.toString().includes('"') || cell.toString().includes('\n'))) {
+                        return `"${cell.toString().replace(/"/g, '""')}"`;
+                    }
+                    return cell;
+                });
+                csvContent += formattedRow.join(',') + '\n';
+            });
+
+            // Create a Blob with the CSV content
+            const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+
+            // Create a link element to trigger the download
+            const link = document.createElement('a');
+
+            // Create the download URL
+            const url = window.URL.createObjectURL(blob);
+            link.setAttribute('href', url);
+
+            // Set the filename
+            const currentDate = new Date();
+            const timestamp = `${currentDate.toLocaleDateString()}_${currentDate.toLocaleTimeString().replace(/:/g, '-')}`;
+            link.setAttribute('download', `Last_Activities_Log_${timestamp}.csv`);
+
+            // Append the link to the document
+            document.body.appendChild(link);
+
+            // Trigger the download
+            link.click();
+
+            // Clean up
+            document.body.removeChild(link);
+            window.URL.revokeObjectURL(url);
+        }
+
+        document.getElementById('emailForm').addEventListener('submit', async (event) => {
+            event.preventDefault();
+            const { jsPDF } = window.jspdf;
+            const doc = new jsPDF();
+
+            // Define headers, including "No" as the first column
+            const headers = [['No', 'Name', 'Enter or Exit', 'Time', 'Location']];
+
+            // Add "No" column data by mapping data with index numbers
+            const data = grid.config.data.map((row, index) => [index + 1, ...row]);
+
+            const currentDate = new Date();
+            const generatedOn = `Generated on: ${currentDate.toLocaleDateString()} ${currentDate.toLocaleTimeString()}`;
+
+            // Set the base64 image strings or URLs for the logos
+            const leftLogoUrl = 'https://encrypted-tbn2.gstatic.com/images?q=tbn:ANd9GcSbaxxGzOSbF-3cQN7cNt0J9S3EPRkcAxh8OHHH9FSrvwF4Xckz';  // Replace with your left logo URL or base64 string
+            const rightLogoUrl = 'https://visage.sltdigitallab.lk/NewUI/new/assets/logo.png'; // Replace with your right logo URL or base64 string
+
+            // Add autoTable with header and footer callback
+            doc.autoTable({
+                head: headers,
+                body: data,
+                didDrawPage: (data) => {
+                    const pageNumber = doc.internal.getCurrentPageInfo().pageNumber;
+                    const pageWidth = doc.internal.pageSize.width;
+
+                    // Add header only on the first page
+                    if (pageNumber === 1) {
+                        doc.setFontSize(18);
+                        doc.setTextColor(40);
+                        doc.text("Attendance Records", pageWidth / 2, 8, { align: 'center' });
+
+                        // "Generated on" date and time
+                        doc.setFontSize(8);
+                        doc.setTextColor(100);
+                        doc.text(generatedOn, pageWidth / 2, 12, { align: 'center' });
+                    }
+
+                    // Footer with logos and centered page number
+                    const pageNumberText = `Page ${pageNumber} `;
+
+                    // Add the left logo to the footer (left side)
+                    const logoWidth = 20; // Adjust width as needed
+                    const logoHeight = 10; // Adjust height as needed
+                    const leftLogoX = 10; // Position on X-axis for the left logo
+                    const logoY = doc.internal.pageSize.height - 15; // Position above bottom margin
+                    doc.addImage(leftLogoUrl, 'PNG', leftLogoX, logoY, logoWidth, logoHeight);
+
+                    // Add the right logo to the footer (right side)
+                    const rightLogoX = pageWidth - logoWidth - 10; // Position on X-axis for the right logo
+                    doc.addImage(rightLogoUrl, 'PNG', rightLogoX, logoY, logoWidth, logoHeight);
+
+                    // Center the page number text between the logos
+                    doc.setFontSize(10);
+                    doc.text(
+                        pageNumberText,
+                        pageWidth / 2,
+                        doc.internal.pageSize.height - 10,
+                        { align: 'center' }
+                    );
+                },
+            });
+
+            const email = document.getElementById('email').value;
+            if (!email) {
+                alert('Please enter an email address.');
+                return;
+            }
+
+            // Convert the PDF to Blob
+            const pdfBlob = doc.output('blob');
+
+            // Create FormData and append email and PDF
+            const formData = new FormData();
+            formData.append('email', email);
+            formData.append('pdf', pdfBlob, 'AttendanceLog.pdf');
+
+            // Send PDF and email to the backend
+            try {
+                const response = await fetch('https://visage.sltdigitallab.lk/NewUI/new/send-pdf.php', {
+                    method: 'POST',
+                    body: formData,
+                });
+                const result = await response.json();
+                if (result.success) {
+                    alert('Email sent successfully!');
+                } else {
+                    alert('Failed to send email: ' + result.message);
+                }
+            } catch (error) {
+                console.error('Error sending email:', error);
+                alert('An error occurred while sending the email.');
+            }
+        });
+
+
+
+        fetchDataAndRender(handleData);
+
+
+    </script>
+
+
+    <script>
+        const total_empl = document.getElementById('emp_count');
+        const total_entered = document.getElementById('total_entered');
+        const work_hour_count = document.getElementById('work_hour_count');
+
+    </script>
+
+
+
+    <script>
+
+        async function header_make() {
+            let user = localStorage.getItem('username');
+            let apiKey = localStorage.getItem('apiKey');
+            try {
+                const response = await fetch('https://ientrada.raccoon-ai.io/api/header_data', {
+                    method: 'POST',
+                    headers: {
+                        'API': apiKey.toString(),
+                        'user': user.toString()
+                    },
+                    mode: 'cors'
+                });
+                const data = await response.json();
+                console.log(data);
+
+                const spoof = document.getElementById('face_spoof_head');
+                const payment_date = document.getElementById('payment_head');
+
+                spoof.textContent = "Face Spoof : " + data.spoof.toString();
+
+                // Check if payment_date is in the past
+                const currentDate = new Date();
+                const paymentDate = new Date(data.payment_date);
+                if (isNaN(paymentDate)) {
+                    // Handle invalid date format
+                    payment_date.textContent = "Payment date : Invalid date format";
+                } else if (paymentDate < currentDate) {
+                    payment_date.textContent = "Payment date : " + data.payment_date;
+                    payment_date.style.color = 'red'; // Set text color to red
+                    Swal.fire({
+                        icon: "error",
+                        title: "Oops...",
+                        text: "You Subscription is Expired.",
+                        footer: '<a href="contact.html">Why do I have this issue?</a>'
+                    });
+                    setInterval(function () {
+                        Swal.fire({
+                            icon: "error",
+                            title: "Oops...",
+                            text: "You Subscription is Expired.",
+                            footer: '<a href="contact.html">Why do I have this issue?</a>'
+                        });
+                    }, 50000);
+                } else {
+                    payment_date.textContent = "Payment date : " + data.payment_date;
+                }
+
+            } catch (error) {
+                console.error('Error:', error);
+            }
+        }
+        header_make();
+
+
+    </script>
+</body>
+
+
+</html>

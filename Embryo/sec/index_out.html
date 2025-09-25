@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Check Out Page</title>
+    <style>
+        body,
+        html {
+            margin: 0;
+            padding: 0;
+            height: 100%;
+            font-family: Arial, sans-serif;
+            overflow: hidden;
+            /* Turn off scrolling */
+        }
+ 
+        #video-container {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+        }
+ 
+        #video {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+ 
+        #time {
+            position: absolute;
+            top: 0;
+            /* Place at the top of the page */
+            left: 50%;
+            /* Center horizontally */
+            transform: translateX(-50%);
+            /* Centering horizontally */
+            color: white;
+            font-size: 28px;
+            background-color: rgba(0, 0, 0, 0.7);
+            /* Semi-transparent background */
+            padding: 5px 10px;
+            /* Add padding for better visibility */
+            border-radius: 5px;
+        }
+ 
+        #button-container {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            display: flex;
+            justify-content: center;
+            background-color: #fff;
+            box-shadow: 0 -2px 5px rgba(0, 0, 0, 0.1);
+        }
+ 
+        .button {
+            flex: 1;
+            padding: 15px;
+            font-size: 16px;
+            cursor: pointer;
+            color: #333;
+            border: none;
+            outline: none;
+            background-color: transparent;
+            transition: background-color 0.3s ease;
+        }
+ 
+        .button:hover {
+            background-color: #f5f5f5;
+        }
+ 
+        .button_active {
+            background-color: #007bff;
+            color: #fff;
+        }
+ 
+        .button-logout {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            padding: 10px 20px;
+            background-color: #dc3545;
+            color: #fff;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+    </style>
+    <script defer src="face-api.min.js"></script>
+    <script defer src="script_out.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script>
+        function logout() {
+            localStorage.clear();
+            window.location.href = '../../';
+        }
+    </script>
+    <script>
+        async function getLoginDataAndValidate() {
+            function getLoginData() {
+                const username = localStorage.getItem('username');
+                const apiKey = localStorage.getItem('apiKey');
+                const sesion_id = localStorage.getItem('sesion_id');
+
+                return { "username": username, "apiKey": apiKey, "sesion_id": sesion_id };
+            }
+
+            async function validate_user(user, apiKey, sesion_id) {
+                try {
+                    // Use the fetch API to send the FormData to verify.php
+                    const response = await fetch('https://ientrada.raccoon-ai.io/api/log_val', {
+                        method: 'POST',
+                        headers: { API: apiKey.toString(), user: user.toString(), key: sesion_id.toString() },
+                        mode: 'cors'
+                    });
+
+                    const data = await response.json();
+                    // console.log(data);
+
+                    if (data['login'] === false) {
+                        return 'false';
+                    } else {
+                        return 'true';
+                    }
+                } catch (error) {
+                    console.error('Error:', error);
+                }
+            }
+
+            const data_1 = getLoginData();
+            // console.log(data_1);
+
+            const validator_pr = await validate_user(data_1.username, data_1.apiKey, data_1.sesion_id);
+            // console.log(validator_pr);
+            if (validator_pr === 'false') {
+                localStorage.clear();
+                window.location.href = 'login.html';
+            }
+        }
+
+        // Call the async function
+        getLoginDataAndValidate();
+    </script>
+</head>
+
+<body>
+
+    <div id="video-container">
+        <video id="video" width="100%" height="100%" autoplay muted></video>
+        <div>
+            <h1 id="time"></h1>
+        </div>
+        <div id="button-container">
+            <button class="button" onclick="handleInOut('IN')">
+                <i class="fas fa-sign-in-alt"></i> Check In
+            </button>
+ 
+            <button class="button button_active" onclick="handleInOut('OUT')">
+                <i class="fas fa-sign-out-alt"></i> Check Out
+            </button>
+        </div>
+        <button class="button-logout" onclick="logout()">
+            <i class="fas fa-sign-out-alt"></i> Logout
+        </button>
+    </div>
+
+    <script>
+        function updateTime() {
+            var now = new Date();
+            var hours = now.getHours().toString().padStart(2, '0');
+            var minutes = now.getMinutes().toString().padStart(2, '0');
+            var seconds = now.getSeconds().toString().padStart(2, '0');
+            document.getElementById('time').textContent = 'This is Exit gate. Now Time - ' + hours + ':' + minutes + ':' + seconds;
+        }
+
+        function handleInOut(action) {
+            if (action === 'IN') {
+                window.location.href = "index.html"
+            } else if (action === 'OUT') {
+                window.location.href = "index_out.html"
+            }
+        }
+
+        // Update time every second
+        setInterval(updateTime, 1000);
+
+        // Initial call to display time
+        updateTime();
+    </script>
+
+</body>
+
+</html>

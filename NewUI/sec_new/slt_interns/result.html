@@ -1,0 +1,509 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Verification Success</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.3/css/all.min.css">
+  <style>
+    /* Reset and base styles */
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background-color: #6c5ce7;
+      color: #fff;
+      height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .container {
+      width: 90%;
+      max-width: 500px;
+      border-radius: 10px;
+      overflow: hidden;
+      box-shadow: 0 0 10px rgba(0, 0, 0, 0.3);
+      background-color: #4d3ba8;
+      padding: 30px;
+      text-align: center;
+    }
+
+    h2 {
+      font-size: 28px;
+      margin-bottom: 30px;
+    }
+
+    p {
+      font-size: 20px;
+      margin-bottom: 15px;
+    }
+
+    .success-icon {
+      font-size: 80px;
+      color: #a1ff92;
+      margin-bottom: 20px;
+    }
+
+    .button-container {
+      margin-top: 30px;
+      display: flex;
+      gap: 15px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    .done-btn {
+      padding: 12px 30px;
+      background-color: #a1ff92;
+      color: #333;
+      border: none;
+      border-radius: 25px;
+      font-weight: bold;
+      font-size: 16px;
+      cursor: pointer;
+      transition: background-color 0.3s ease;
+    }
+
+    .done-btn:hover {
+      background-color: #85e372;
+    }
+
+    .wrong-detection-btn {
+      padding: 12px 25px;
+      background-color: #ff7675;
+      color: #fff;
+      border: none;
+      border-radius: 25px;
+      font-weight: bold;
+      font-size: 16px;
+      cursor: pointer;
+      transition: background-color 0.3s ease;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .wrong-detection-btn:hover {
+      background-color: #fd5a5a;
+    }
+
+    .wrong-detection-btn i {
+      font-size: 14px;
+    }
+
+    /* Modal styles */
+    .modal {
+      display: none;
+      position: fixed;
+      z-index: 1000;
+      left: 0;
+      top: 0;
+      width: 100%;
+      height: 100%;
+      background-color: rgba(0, 0, 0, 0.5);
+    }
+
+    .modal-content {
+      background-color: #4d3ba8;
+      margin: 10% auto;
+      padding: 30px;
+      border-radius: 10px;
+      width: 90%;
+      max-width: 450px;
+      text-align: center;
+      position: relative;
+      max-height: 80vh;
+      overflow-y: auto;
+    }
+
+    .modal-header {
+      margin-bottom: 20px;
+    }
+
+    .modal-header h3 {
+      color: #ff7675;
+      margin-bottom: 10px;
+    }
+
+    .modal-body p {
+      margin-bottom: 15px;
+      font-size: 18px;
+    }
+
+    .modal-body {
+      text-align: left;
+    }
+
+    .form-group {
+      margin-bottom: 20px;
+    }
+
+    .form-group label {
+      display: block;
+      margin-bottom: 8px;
+      font-weight: bold;
+      color: #fff;
+    }
+
+    .form-group input,
+    .form-group select,
+    .form-group textarea {
+      width: 100%;
+      padding: 10px;
+      border: 1px solid #ddd;
+      border-radius: 5px;
+      font-size: 16px;
+      background-color: #fff;
+      color: #333;
+    }
+
+    .form-group input:focus,
+    .form-group select:focus,
+    .form-group textarea:focus {
+      outline: none;
+      border-color: #a1ff92;
+      box-shadow: 0 0 5px rgba(161, 255, 146, 0.3);
+    }
+
+    .form-group textarea {
+      height: 80px;
+      resize: vertical;
+    }
+
+    .readonly-field {
+      background-color: #f5f5f5;
+      color: #666;
+    }
+
+    .modal-buttons {
+      display: flex;
+      gap: 15px;
+      justify-content: center;
+      flex-wrap: wrap;
+      margin-top: 20px;
+    }
+
+    .confirm-btn {
+      padding: 10px 25px;
+      background-color: #ff7675;
+      color: #fff;
+      border: none;
+      border-radius: 20px;
+      font-weight: bold;
+      cursor: pointer;
+      transition: background-color 0.3s ease;
+    }
+
+    .confirm-btn:hover {
+      background-color: #fd5a5a;
+    }
+
+    .cancel-btn {
+      padding: 10px 25px;
+      background-color: #636e72;
+      color: #fff;
+      border: none;
+      border-radius: 20px;
+      font-weight: bold;
+      cursor: pointer;
+      transition: background-color 0.3s ease;
+    }
+
+    .cancel-btn:hover {
+      background-color: #555;
+    }
+
+    .close {
+      color: #aaa;
+      float: right;
+      font-size: 28px;
+      font-weight: bold;
+      position: absolute;
+      right: 15px;
+      top: 10px;
+      cursor: pointer;
+    }
+
+    .close:hover {
+      color: #fff;
+    }
+
+    /* Success message */
+    .success-message {
+      background-color: #a1ff92;
+      color: #333;
+      padding: 15px;
+      border-radius: 8px;
+      margin-bottom: 20px;
+      display: none;
+    }
+
+    @media (max-width: 480px) {
+      .button-container {
+        flex-direction: column;
+        align-items: center;
+      }
+      
+      .done-btn, .wrong-detection-btn {
+        width: 100%;
+        max-width: 250px;
+      }
+    }
+  </style>
+  <script>
+    // Block the back button functionality
+    window.history.pushState(null, null, window.location.href);
+    window.onpopstate = function () {
+      window.history.pushState(null, null, window.location.href);
+    };
+
+    // Block the forward button functionality
+    history.pushState(null, null, location.href);
+    window.onpopstate = function () {
+      history.pushState(null, null, location.href);
+    };
+  </script>
+  <script>
+    window.onload = function () {
+      if (window.performance && window.performance.navigation.type === 1) {
+        // Page is reloaded
+        window.location.href = "login.html";
+      }
+    };
+  </script>
+</head>
+
+<body>
+  <div class="container">
+    <i class="fas fa-check-circle success-icon"></i>
+    <h2 id="msg">Successfully Entered the Office</h2>
+    <div class="success-message" id="reportSuccess">
+      <i class="fas fa-check-circle"></i> Thank you for your feedback. The issue has been reported to the administrator.
+    </div>
+    <p>Recognized User: <span id="recognized-user"></span></p>
+    <p>Special Message : <span id="sp_msg"> </span> </p>
+    <p>Time: <span id="access-time"></span></p>
+    <div class="button-container">
+      <button class="done-btn" onclick="completeProcess()">Done</button>
+      <button class="wrong-detection-btn" onclick="showWrongDetectionModal()">
+        <i class="fas fa-exclamation-triangle"></i>
+        Wrong Detection
+      </button>
+    </div>
+  </div>
+
+  <!-- Modal for wrong detection form -->
+  <div id="wrongDetectionModal" class="modal">
+    <div class="modal-content">
+      <span class="close" onclick="closeWrongDetectionModal()">&times;</span>
+      <div class="modal-header">
+        <h3><i class="fas fa-exclamation-triangle"></i> Report Wrong Detection</h3>
+      </div>
+      <div class="modal-body">
+        <form id="wrongDetectionForm">
+          <div class="form-group">
+            <label for="recognizedUser">Recognized User (System Detection):</label>
+            <input type="text" id="recognizedUser" name="recognizedUser" readonly class="readonly-field">
+          </div>
+          
+          <div class="form-group">
+            <label for="realUserId">Real User ID/Name:</label>
+            <input type="text" id="realUserId" name="realUserId" placeholder="Enter your actual name or ID" required>
+          </div>
+          
+          <div class="form-group">
+            <label for="detectionType">Detection Type:</label>
+            <select id="detectionType" name="detectionType" class="readonly-field">
+              <option value="Entry">Entry</option>
+              <option value="Exit">Exit</option>
+            </select>
+          </div>
+          
+          <div class="form-group">
+            <label for="timestamp">Timestamp:</label>
+            <input type="text" id="timestamp" name="timestamp" readonly class="readonly-field">
+          </div>
+          
+          <div class="form-group">
+            <label for="additionalComments">Additional Comments (Optional):</label>
+            <textarea id="additionalComments" name="additionalComments" placeholder="Any additional details about the misidentification..."></textarea>
+          </div>
+        </form>
+      </div>
+      <div class="modal-buttons">
+        <button class="confirm-btn" onclick="submitWrongDetectionReport()">Submit Report</button>
+        <button class="cancel-btn" onclick="closeWrongDetectionModal()">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const urlParams = new URLSearchParams(window.location.search);
+    const userName = urlParams.get('userName');
+    const msg = urlParams.get('sp_msg');
+    const gate = urlParams.get('type');
+    
+    // Get the current date and time
+    const now = new Date();
+
+    // Get the year, month, date, hours, minutes, and AM/PM
+    const year = now.getFullYear();
+    const month = String(now.getMonth() + 1).padStart(2, '0');
+    const day = String(now.getDate()).padStart(2, '0');
+    const hours = String(now.getHours()).padStart(2, '0');
+    const minutes = String(now.getMinutes()).padStart(2, '0');
+    const amPm = now.getHours() >= 12 ? 'PM' : 'AM';
+
+    // Format the date and time
+    const formattedDateTime = `${year}/${month}/${day} ${hours}:${minutes} ${amPm}`;
+
+    const recognizedUser = document.getElementById("recognized-user");
+    const accessTimeElement = document.getElementById("access-time");
+    const msg_h = document.getElementById('msg');
+    recognizedUser.textContent = userName;
+
+    const sp_msg = document.getElementById("sp_msg");
+    sp_msg.textContent = msg;
+
+    accessTimeElement.textContent = formattedDateTime;
+
+    const employeeGreetingMessages = [
+      "Welcome back to the office!",
+      "Good to see you at work today.",
+      "Thanks for coming in today.",
+      "Have a productive day at the office!",
+      "Glad you're here to get some work done.",
+      "Let's make it a great workday!",
+      "Ready to tackle those projects?",
+      "Hope you're feeling energized for the day.",
+      "Time to get those tasks crossed off the list!",
+      "Another day, another opportunity to shine!",
+      "Morning! Let's make it a fantastic day.",
+      "Glad to have you on the team today.",
+      "Ready to bring your A-game today?",
+      "Let's create something amazing together!",
+      "Your hard work and dedication are appreciated.",
+      "Welcome aboard! Let's get down to business.",
+      "Great to see a friendly face in the office.",
+      "Thanks for being a valued part of our team.",
+      "Your contributions make a real difference.",
+      "Let's collaborate and achieve our goals!"
+    ];
+
+    const employeeExitMessages = [
+      "Have a nice evening! See you tomorrow.",
+      "Enjoy your time off. Recharge for tomorrow.",
+      "Thanks for your hard work today!",
+      "You earned that break. See you next time.",
+      "Get some well-deserved rest tonight.",
+      "Hope you accomplished what you wanted today.",
+      "Great job today! Tomorrow is a new day.",
+      "Don't work too hard at home tonight!",
+      "Take it easy and we'll see you back here soon.",
+      "Have a relaxing night. You've earned it!",
+      "Farewell! Hope you have a wonderful evening.",
+      "Rest up for another productive day tomorrow.",
+      "Thanks for giving your best today.",
+      "You deserve a break after today's efforts.",
+      "Enjoy your night and come back refreshed.",
+      "Appreciate all your hard work today.",
+      "Have a great night and we'll see you soon!",
+      "Take care and don't forget to unwind.",
+      "Go home feeling accomplished today.",
+      "Your dedication is truly admirable."
+    ];
+
+    if (gate === 'enter') {
+      const randomIndex = Math.floor(Math.random() * employeeGreetingMessages.length);
+      const randomGreeting = employeeGreetingMessages[randomIndex];
+      msg_h.textContent = randomGreeting;
+    }
+    else {
+      const randomIndex = Math.floor(Math.random() * employeeExitMessages.length);
+      const randomGreeting = employeeExitMessages[randomIndex];
+      msg_h.textContent = randomGreeting;
+    }
+
+    function completeProcess() {
+      // Clear any stored data
+      window.location.href = 'login.html';
+    }
+
+    function showWrongDetectionModal() {
+      const modal = document.getElementById('wrongDetectionModal');
+      
+      // Pre-fill form fields
+      document.getElementById('recognizedUser').value = userName || 'Unknown';
+      document.getElementById('timestamp').value = formattedDateTime;
+      document.getElementById('detectionType').value = gate === 'enter' ? 'Entry' : 'Exit';
+      document.getElementById('realUserId').value = ''; // Clear previous input
+      document.getElementById('additionalComments').value = '';
+      
+      modal.style.display = 'block';
+    }
+
+    function closeWrongDetectionModal() {
+      const modal = document.getElementById('wrongDetectionModal');
+      modal.style.display = 'none';
+    }
+
+    function submitWrongDetectionReport() {
+      const realUserId = document.getElementById('realUserId').value.trim();
+      
+      if (!realUserId) {
+        alert('Please enter your real User ID/Name');
+        return;
+      }
+      
+      // Create pre-filled form URL
+      const baseUrl = 'https://docs.google.com/forms/d/e/1FAIpQLSf0Z5Zq7V8JO1y0pkEBQEL8OdZT1t3pQDWUSkIREu7IqMJEZg/viewform';
+      
+      const params = new URLSearchParams({
+        'usp': 'pp_url',
+        'entry.1074407751': document.getElementById('recognizedUser').value,
+        'entry.301147279': realUserId,
+        'entry.1137036440': document.getElementById('detectionType').value,
+        'entry.1629388944': document.getElementById('timestamp').value,
+        'entry.319867054': document.getElementById('additionalComments').value
+      });
+      
+      const prefilledUrl = `${baseUrl}?${params.toString()}`;
+      
+      // Option 1: Open in new tab for user to submit manually
+      if (confirm('This will open a pre-filled form in a new tab. Click "Submit" on the form to complete your report. Continue?')) {
+        window.open(prefilledUrl, '_blank');
+        
+        // Show success message
+        closeWrongDetectionModal();
+        
+        const successMessage = document.getElementById('reportSuccess');
+        successMessage.innerHTML = '<i class="fas fa-info-circle"></i> Form opened in new tab. Please submit it there to complete your report.';
+        successMessage.style.display = 'block';
+        
+        setTimeout(() => {
+          successMessage.style.display = 'none';
+        }, 8000);
+      }
+    }
+
+
+
+
+    // Close modal when clicking outside of it
+    window.onclick = function(event) {
+      const modal = document.getElementById('wrongDetectionModal');
+      if (event.target === modal) {
+        closeWrongDetectionModal();
+      }
+    }
+  </script>
+</body>
+
+</html>

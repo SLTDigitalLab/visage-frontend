@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="X-UA-Compatible" content="ie=edge">
+
+    <title>Face API | The Embryo</title>
+
+    <link rel="stylesheet" href="../assets/css/minified.css">
+
+    <link rel="shortcut icon" href="../assets/images/logo.png" type="image/x-icon">
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            overflow: hidden;
+        }
+
+        .account-section {
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        .account-wrapper {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            height: 90%;
+        }
+
+        .account-body {
+            max-width: 100%;
+            text-align: center;
+        }
+
+        video {
+            max-width: 100%;
+            height: auto;
+        }
+    </style>
+
+    <script>
+        function previewImage() {
+            var image = document.getElementById('image').files[0];
+            var preview = document.getElementById('image-preview');
+
+            preview.src = URL.createObjectURL(image);
+            preview.style.display = 'block';
+        }
+
+        function startCamera() {
+            navigator.mediaDevices.getUserMedia({ video: true })
+                .then(function (stream) {
+                    var video = document.getElementById('camera-feed');
+                    video.srcObject = stream;
+                    video.play();
+                })
+                .catch(function (err) {
+                    console.log('Error: ' + err);
+                });
+        }
+        function captureImage() {
+            const video = document.getElementById('camera-feed');
+            const canvas = document.createElement('canvas');
+            canvas.width = video.videoWidth;
+            canvas.height = video.videoHeight;
+
+            const context = canvas.getContext('2d');
+
+            context.drawImage(video, 0, 0, canvas.width, canvas.height);
+            const capturedImage = canvas.toDataURL('image/png');
+            document.getElementById('capturedImage').value = capturedImage;
+
+            // Set image preview src
+            const preview = document.getElementById('image-preview');
+            preview.src = capturedImage;
+
+            // Unhide preview
+            preview.style.display = 'block';
+        }
+
+
+        document.addEventListener('DOMContentLoaded', function () {
+            startCamera();
+        });
+    </script>
+    <script defer src="face-api.min.js"></script>
+    <script defer src="script.js"></script>
+
+
+</head>
+
+<body>
+
+    <div class="preloader">
+        <div class="preloader-inner">
+            <div class="preloader-icon">
+                <span></span>
+                <span></span>
+            </div>
+        </div>
+    </div>
+
+    <div class="account-section bg_img" data-background="../assets/images/account-bg.jpg">
+        <div class="container">
+            <div class="account-title text-center">
+                <a href="../" class="back-home"><i class="fas fa-angle-left"></i><span>Back <span
+                            class="d-none d-sm-inline-block">To Home</span></span></a>
+            </div>
+            <div class="account-wrapper">
+                <div class="account-body">
+                    <h4 id="msg" class="title mb-20">Welcome To FaceAPI | Verify</h4>
+                    <form class="account-form">
+                        <div class="form-group">
+                            <video id="video" width="720" height="560" autoplay muted></video>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+    <script src="../assets/js/minified.js"></script>
+    <script src="../assets/js/main.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script>
+        function loading() {
+            let timerInterval;
+            Swal.fire({
+                title: "Registration Processing...",
+                html: "",
+                timer: 200000,
+                timerProgressBar: true,
+                didOpen: () => {
+                    Swal.showLoading();
+                    const timer = Swal.getPopup().querySelector("b");
+                    timerInterval = setInterval(() => {
+                        timer.textContent = `${Swal.getTimerLeft()}`;
+                    }, 100);
+                },
+                willClose: () => {
+                    clearInterval(timerInterval);
+                }
+            }).then((result) => {
+                /* Read more about handling dismissals below */
+                if (result.dismiss === Swal.DismissReason.timer) {
+                    console.log("Registration Processing...");
+                }
+            });
+        }
+
+    </script>
+
+
+
+</body>
+
+</html>
